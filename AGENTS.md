@@ -28,3 +28,10 @@ use the editor.
   own key and store it in Secrets.
 - **Secrets.** Lovable manages them. Do not put secret values in the repo.
 <!-- LOVABLE:END -->
+
+## Application architecture
+- Keep QHSE data, validation and scenario scoring in browser-safe feature modules shared by all pages; this prevents divergent safety information.
+- Use a root-mounted context for explicitly requested local browser persistence, with validated JSON import and session-only admin access; local PIN access is not server authentication.
+- Give each module a distinct TanStack content route and preserve QR deep links through validated search parameters; scanning must open the intended view.
+- Use a deterministic local documentary assistant by default and allow only HTTPS Chatbase/Botpress embeds; never persist provider API keys in browser storage.
+- Mark sample floor plans and chemical summaries as nonofficial; real emergency instructions require site validation and supplier SDS.

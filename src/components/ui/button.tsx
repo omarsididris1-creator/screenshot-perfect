@@ -16,6 +16,10 @@ const buttonVariants = cva(
         secondary: "bg-secondary text-secondary-foreground shadow-sm hover:bg-secondary/80",
         ghost: "hover:bg-accent hover:text-accent-foreground",
         link: "text-primary underline-offset-4 hover:underline",
+        safety: "bg-primary/10 text-primary hover:bg-primary/20",
+        urgency:
+          "bg-destructive/10 text-destructive hover:bg-destructive/20 border border-destructive/20",
+        nav: "nav-button",
       },
       size: {
         default: "h-9 px-4 py-2",

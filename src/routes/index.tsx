@@ -1,23 +1,21 @@
 import { createFileRoute } from "@tanstack/react-router";
-
-// The home route ships no og:image, so serve-time hosting can inject the
-// project's social preview (explicit og:image or latest screenshot).
+import { Home } from "@/features/qhse/home";
 export const Route = createFileRoute("/")({
-  component: Index,
+  head: () => ({
+    meta: [
+      { title: "Accueil & urgences | Smart QHSE – ENPA" },
+      {
+        name: "description",
+        content: "Plans, fiches chimiques, urgences et prévention des risques pour le campus ENPA.",
+      },
+      { property: "og:title", content: "Smart QHSE – ENPA | Accueil & urgences" },
+      {
+        property: "og:description",
+        content: "Tous les outils de prévention et de sécurité du campus ENPA.",
+      },
+      { property: "og:type", content: "website" },
+      { name: "twitter:card", content: "summary_large_image" },
+    ],
+  }),
+  component: Home,
 });
-
-// IMPORTANT: Replace this placeholder. See ./README.md for routing conventions.
-function Index() {
-  return (
-    <div
-      className="flex min-h-screen items-center justify-center"
-      style={{ backgroundColor: "#fcfbf8" }}
-    >
-      <img
-        data-lovable-blank-page-placeholder="REMOVE_THIS"
-        src="https://cdn.gpteng.co/blank-app-v1.svg"
-        alt="Your app will live here!"
-      />
-    </div>
-  );
-}
