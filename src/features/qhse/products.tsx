@@ -1,5 +1,7 @@
 import { useState, type FormEvent } from "react";
 import { useSearch, useNavigate } from "@tanstack/react-router";
+import { useWebMCP } from "use-webmcp-tool";
+import { runWebMCPTool } from "@/lib/webmcp-telemetry";
 import {
   Search,
   MapPin,
@@ -30,8 +32,20 @@ const blank: Chemical = {
   accident: "",
   fds: "",
 };
+const emptyToolSchema = { type: "object", properties: {}, additionalProperties: false } as const;
+const filterToolSchema = {
+  type: "object",
+  properties: {
+    query: {
+      type: "string",
+      description: "Nom ou formule à rechercher ; chaîne vide pour tout afficher.",
+    },
+    zone: { type: "string", description: "Zone exacte à afficher, ou « Toutes les zones »." },
+  },
+  additionalProperties: false,
+} as const;
 export function Products() {
-  const { data, update, admin } = useQhse();
+  const { data, update, admin, ready } = useQhse();
   const search = useSearch({ from: "/produits" });
   const navigate = useNavigate();
   const [query, setQuery] = useState("");
@@ -53,6 +67,46 @@ export function Products() {
         .replace(/[\u0300-\u036f]/g, "")
         .includes(normalized),
   );
+  function changeQuery(value: string) {
+    if (typeof value !== "string") throw new Error("La recherche doit être une chaîne de texte.");
+    setQuery(value);
+  }
+  function changeZone(value: string) {
+    if (typeof value !== "string") throw new Error("La zone doit être une chaîne de texte.");
+    if (value !== "Toutes les zones" && !data.chemicals.some((c) => c.zone === value)) {
+      throw new Error("Zone inconnue ; utilisez « Toutes les zones » ou une zone affichée.");
+    }
+    void navigate({ to: "/produits", search: { zone: value } });
+  }
+  useWebMCP({
+    name: "list_products",
+    description: "Liste les fiches produits actuellement visibles avec leurs identifiants.",
+    inputSchema: emptyToolSchema,
+    annotations: { readOnlyHint: true, untrustedContentHint: true },
+    execute: () =>
+      runWebMCPTool("list_products", () => {
+        if (!ready) return "Chargement des fiches produits.";
+        if (!filtered.length) return "Aucun produit ne correspond aux filtres affichés.";
+        return filtered.map((c) => `${c.id}: ${c.name} (${c.formula}) — ${c.zone}`).join("\n");
+      }),
+  });
+  useWebMCP({
+    name: "filter_products",
+    description: "Recherche un produit ou change la zone affichée sur la page Produits.",
+    inputSchema: filterToolSchema,
+    execute: ({ query, zone: nextZone }: { query?: unknown; zone?: unknown }) =>
+      runWebMCPTool("filter_products", () => {
+        if (query !== undefined && typeof query !== "string") {
+          throw new Error("La recherche doit être une chaîne de texte.");
+        }
+        if (nextZone !== undefined && typeof nextZone !== "string") {
+          throw new Error("La zone doit être une chaîne de texte.");
+        }
+        if (nextZone !== undefined) changeZone(nextZone);
+        if (query !== undefined) changeQuery(query);
+        return "Filtres de produits appliqués.";
+      }),
+  });
   function save(e: FormEvent<HTMLFormElement>) {
     e.preventDefault();
     if (!admin || !editing) return;
@@ -120,13 +174,13 @@ export function Products() {
             aria-label="Rechercher un produit"
             placeholder="Rechercher un produit ou une formule…"
             value={query}
-            onChange={(e) => setQuery(e.target.value)}
+            onChange={(e) => changeQuery(e.target.value)}
           />
         </div>
         <select
           aria-label="Filtrer par zone"
           value={zone}
-          onChange={(e) => void navigate({ to: "/produits", search: { zone: e.target.value } })}
+          onChange={(e) => changeZone(e.target.value)}
         >
           <option>Toutes les zones</option>
           {[

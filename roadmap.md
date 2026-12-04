@@ -8,6 +8,8 @@
 - [x] Assistant documentaire et intégration externe
 - [x] Administration, stockage local et import/export
 - [x] Vérification des parcours
+- [x] Intégrations d’agents : outils de consultation dans les pages
+- [ ] Serveur MCP public : en attente du consentement explicite d’exposition
 
 ## Éléments à fournir ultérieurement
 - Numéros officiels de l’infirmerie et de la sécurité : non encore disponibles.

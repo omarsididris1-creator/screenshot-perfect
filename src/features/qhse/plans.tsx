@@ -1,5 +1,7 @@
 import { useState, useRef, type FormEvent } from "react";
 import { useSearch, useNavigate } from "@tanstack/react-router";
+import { useWebMCP } from "use-webmcp-tool";
+import { runWebMCPTool } from "@/lib/webmcp-telemetry";
 import { TransformWrapper, TransformComponent } from "react-zoom-pan-pinch";
 import {
   MapPin,
@@ -42,8 +44,20 @@ export function markerTone(kind: string) {
         ? "info"
         : "safe";
 }
+const emptyToolSchema = { type: "object", properties: {}, additionalProperties: false } as const;
+const markerToolSchema = {
+  type: "object",
+  properties: {
+    id: {
+      type: "string",
+      description: "Identifiant du repère visible, fourni par list_plan_markers.",
+    },
+  },
+  required: ["id"],
+  additionalProperties: false,
+} as const;
 export function Plans() {
-  const { data, update, admin, setNotice } = useQhse();
+  const { data, update, admin, setNotice, ready } = useQhse();
   const search = useSearch({ from: "/plans" });
   const navigate = useNavigate();
   const building = buildings.find((b) => b === search.batiment) ?? buildings[0];
@@ -55,6 +69,36 @@ export function Plans() {
   const [draft, setDraft] = useState<Marker | null>(null);
   const [confirm, setConfirm] = useState(false);
   const file = useRef<HTMLInputElement>(null);
+  function openMarker(id: unknown) {
+    if (typeof id !== "string") throw new Error("L’identifiant du repère doit être une chaîne.");
+    const marker = plan.markers.find((m) => m.id === id);
+    if (!marker) throw new Error("Ce repère n’est pas visible sur le plan affiché.");
+    setSelected(marker);
+    return marker;
+  }
+  useWebMCP({
+    name: "list_plan_markers",
+    description: "Liste les repères du bâtiment et de l’étage actuellement affichés.",
+    inputSchema: emptyToolSchema,
+    annotations: { readOnlyHint: true, untrustedContentHint: true },
+    execute: () =>
+      runWebMCPTool("list_plan_markers", () => {
+        if (!ready) return "Chargement du plan.";
+        if (!plan.markers.length) return "Aucun repère sur le plan affiché.";
+        return plan.markers.map((m) => `${m.id}: ${m.kind} — ${m.status}`).join("\n");
+      }),
+  });
+  useWebMCP({
+    name: "show_plan_marker",
+    description: "Ouvre la consigne d’un repère visible à partir de son identifiant.",
+    inputSchema: markerToolSchema,
+    annotations: { untrustedContentHint: true },
+    execute: ({ id }: { id: unknown }) =>
+      runWebMCPTool("show_plan_marker", () => {
+        const marker = openMarker(id);
+        return `${marker.kind} — ${marker.instruction}`;
+      }),
+  });
   function saveMarker(e: FormEvent<HTMLFormElement>) {
     e.preventDefault();
     if (!draft || !admin) return;
@@ -230,7 +274,7 @@ export function Plans() {
                               style={{ left: `${m.x}%`, top: `${m.y}%` }}
                               onClick={(e) => {
                                 e.stopPropagation();
-                                if (!placing) setSelected(m);
+                                if (!placing) openMarker(m.id);
                               }}
                             >
                               <Icon />
