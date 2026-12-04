@@ -16,6 +16,149 @@ import { Button } from "@/components/ui/button";
 import { useLanguage, type Lang } from "./i18n";
 
 type FireCaseId = "electrique" | "chimique" | "solide" | "gaz";
+type ExtinguisherVisualId = "co2" | "abc" | "eau";
+
+function ExtinguisherIllustration({ kind }: { kind: ExtinguisherVisualId }) {
+  return (
+    <svg
+      viewBox="0 0 220 200"
+      width="190"
+      height="172"
+      aria-hidden="true"
+      style={{ display: "block" }}
+    >
+      <defs>
+        <linearGradient id={`cyl-${kind}`} x1="0%" y1="0%" x2="100%" y2="0%">
+          <stop offset="0%" stopColor="#991b1b" />
+          <stop offset="30%" stopColor="#dc2626" />
+          <stop offset="65%" stopColor="#ef4444" />
+          <stop offset="100%" stopColor="#7f1d1d" />
+        </linearGradient>
+      </defs>
+
+      {/* Ombre au sol */}
+      <ellipse cx="105" cy="186" rx="46" ry="7" fill="#cbd5e1" opacity="0.65" />
+
+      {/* Tête & poignées */}
+      <rect x="97" y="34" width="16" height="12" rx="2" fill="#334155" />
+      <path d="M 98 36 L 132 24 L 134 29 L 103 40 Z" fill="#1e293b" />
+      <path d="M 98 42 L 130 42 L 130 46 L 98 46 Z" fill="#475569" />
+      {/* Goupille jaune */}
+      <circle cx="94" cy="39" r="5" fill="none" stroke="#eab308" strokeWidth="2.2" />
+
+      {/* Manomètre (uniquement sur Poudre ABC et Eau) */}
+      {kind !== "co2" && (
+        <g>
+          <circle cx="105" cy="40" r="6" fill="#ffffff" stroke="#1e293b" strokeWidth="1.5" />
+          <path d="M 101 40 A 4 4 0 0 1 109 40" fill="none" stroke="#15803d" strokeWidth="2" />
+          <line x1="105" y1="40" x2="107" y2="37" stroke="#dc2626" strokeWidth="1.3" />
+        </g>
+      )}
+
+      {/* Corps cylindrique rouge */}
+      <path
+        d={
+          kind === "co2"
+            ? "M 82 64 Q 82 46 105 46 Q 128 46 128 64 L 128 176 Q 128 182 120 182 L 90 182 Q 82 182 82 176 Z"
+            : "M 76 66 Q 76 46 105 46 Q 134 46 134 66 L 134 176 Q 134 182 126 182 L 84 182 Q 76 182 76 176 Z"
+        }
+        fill={`url(#cyl-${kind})`}
+      />
+
+      {/* Reflet vertical */}
+      <rect
+        x={kind === "co2" ? "90" : "85"}
+        y="62"
+        width="6"
+        height="110"
+        rx="3"
+        fill="#ffffff"
+        opacity="0.22"
+      />
+
+      {/* Étiquette d'identification sur la cuve */}
+      <rect
+        x={kind === "co2" ? "88" : "83"}
+        y="84"
+        width={kind === "co2" ? "34" : "44"}
+        height="64"
+        rx="4"
+        fill="#ffffff"
+        opacity="0.95"
+      />
+      <rect
+        x={kind === "co2" ? "88" : "83"}
+        y="84"
+        width={kind === "co2" ? "34" : "44"}
+        height="18"
+        rx="3"
+        fill={kind === "co2" ? "#1e293b" : kind === "abc" ? "#003399" : "#15803d"}
+      />
+      <text
+        x="105"
+        y="96"
+        textAnchor="middle"
+        fill="#ffffff"
+        fontSize="10"
+        fontWeight="800"
+        fontFamily="sans-serif"
+      >
+        {kind === "co2" ? "CO₂" : kind === "abc" ? "ABC" : "EAU+"}
+      </text>
+
+      {/* Pictogrammes classes de feu sur l'étiquette */}
+      <rect x="92" y="108" width="11" height="11" rx="2" fill="#e2e8f0" />
+      <rect x="107" y="108" width="11" height="11" rx="2" fill="#e2e8f0" />
+      <text x="97.5" y="116.5" textAnchor="middle" fontSize="7.5" fontWeight="700" fill="#0f172a">
+        {kind === "co2" ? "B" : "A"}
+      </text>
+      <text x="112.5" y="116.5" textAnchor="middle" fontSize="7.5" fontWeight="700" fill="#0f172a">
+        {kind === "co2" ? "⚡" : kind === "abc" ? "BC" : "B"}
+      </text>
+      <line x1="91" y1="126" x2="119" y2="126" stroke="#94a3b8" strokeWidth="2" />
+      <line x1="91" y1="132" x2="115" y2="132" stroke="#cbd5e1" strokeWidth="2" />
+      <line x1="91" y1="138" x2="117" y2="138" stroke="#cbd5e1" strokeWidth="2" />
+
+      {/* Flexible + Diffuseur spécifique selon le type */}
+      {kind === "co2" ? (
+        <g>
+          {/* Flexible haute pression + large tromblon noir CO2 */}
+          <path
+            d="M 97 41 C 62 41, 56 76, 60 104"
+            fill="none"
+            stroke="#1e293b"
+            strokeWidth="5"
+            strokeLinecap="round"
+          />
+          {/* Poignée isolante */}
+          <rect x="55" y="96" width="10" height="16" rx="2" fill="#334155" />
+          {/* Tromblon conique noir */}
+          <path d="M 55 112 L 65 112 L 73 158 L 47 158 Z" fill="#0f172a" />
+          <ellipse cx="60" cy="158" rx="13" ry="3.5" fill="#334155" />
+        </g>
+      ) : (
+        <g>
+          {/* Flexible souple + lance */}
+          <path
+            d="M 97 41 C 58 44, 56 105, 64 150"
+            fill="none"
+            stroke="#1e293b"
+            strokeWidth="4.5"
+            strokeLinecap="round"
+          />
+          <rect
+            x="59"
+            y="142"
+            width="9"
+            height="22"
+            rx="2"
+            fill={kind === "abc" ? "#003399" : "#15803d"}
+          />
+        </g>
+      )}
+    </svg>
+  );
+}
 
 const pageData: Record<
   Lang,
@@ -62,6 +205,7 @@ const pageData: Record<
       }
     >;
     extinguishers: {
+      visual: ExtinguisherVisualId;
       name: string;
       classes: string;
       badgeClass: string;
@@ -89,7 +233,7 @@ const pageData: Record<
     evacuateNote:
       "Si le feu dépasse la taille d’une corbeille ou dégage une fumée toxique : évacuez et déclenchez l’alarme.",
     sec2Title: "2. Les extincteurs disponibles sur le campus ENPA",
-    sec2Sub: "Caractéristiques, zones d’implantation et précautions d’emploi.",
+    sec2Sub: "Identification visuelle, zones d’implantation et précautions d’emploi.",
     wherePrefix: "Où le trouver :",
     cautionPrefix: "Précaution :",
     sec3Title: "3. Comment utiliser un extincteur (Vidéo & Méthode P.A.S.S.)",
@@ -153,6 +297,7 @@ const pageData: Record<
     },
     extinguishers: [
       {
+        visual: "co2",
         name: "Extincteur CO₂ (Dioxyde de carbone)",
         classes: "Classe B & Électrique",
         badgeClass: "status-safe",
@@ -160,22 +305,24 @@ const pageData: Record<
         locations:
           "Salles informatiques, salles serveurs, laboratoires d’électronique, tableaux électriques",
         usage:
-          "Idéal pour les appareils sous tension et les petits feux de liquides. Ne laisse aucune trace après utilisation.",
+          "Reconnaissable à son large diffuseur noir (tromblon) et l’absence de manomètre. Idéal pour les appareils sous tension et les petits feux de liquides.",
         caution:
           "Attention au froid extrême (-78 °C) à la sortie du diffuseur : risque de brûlure par le froid si on touche le tromblon.",
       },
       {
+        visual: "abc",
         name: "Extincteur à Poudre ABC",
         classes: "Classes A, B et C",
         badgeClass: "status-warn",
         tone: "tone-danger",
         locations: "Couloirs principaux, laboratoires de chimie, ateliers mécaniques, chaufferie",
         usage:
-          "Extincteur polyvalent le plus rapide sur les feux de liquides inflammables, gaz et solides.",
+          "Équipé d’un manomètre de pression et d’une lance souple. Extincteur polyvalent le plus rapide sur les liquides inflammables, gaz et solides.",
         caution:
           "Réduit fortement la visibilité en espace clos et la poudre est corrosive pour les cartes électroniques.",
       },
       {
+        visual: "eau",
         name: "Extincteur à Eau pulvérisée + Additif",
         classes: "Classes A et B",
         badgeClass: "status-safe",
@@ -214,8 +361,8 @@ const pageData: Record<
     ],
     inventory: [
       {
-        zone: "Bloc Pédagogique A (RDC & Étages)",
-        type: "Eau pulvérisée + Additif (6 L)",
+        zone: "Bloc TD (RDC & 1er Étage)",
+        type: "Eau pulvérisée + Additif (6 L) & Poudre ABC",
         count: "8 unités",
         status: "Opérationnel",
         ok: true,
@@ -265,7 +412,7 @@ const pageData: Record<
     evacuateNote:
       "If the fire grows larger than a wastebasket or emits toxic smoke: evacuate immediately and trigger the alarm.",
     sec2Title: "2. Extinguishers available on the ENPA campus",
-    sec2Sub: "Characteristics, campus locations, and safety precautions.",
+    sec2Sub: "Visual identification, campus locations, and safety precautions.",
     wherePrefix: "Where to find it:",
     cautionPrefix: "Precaution:",
     sec3Title: "3. How to use an extinguisher (Video & P.A.S.S. Method)",
@@ -328,28 +475,31 @@ const pageData: Record<
     },
     extinguishers: [
       {
+        visual: "co2",
         name: "CO₂ Extinguisher (Carbon Dioxide)",
         classes: "Class B & Electrical",
         badgeClass: "status-safe",
         tone: "tone-info",
         locations: "Computer rooms, server rooms, electronics labs, electrical switchboards",
         usage:
-          "Ideal for live electrical equipment and small liquid fires. Leaves no residue after use.",
+          "Identifiable by its wide black horn nozzle and lack of pressure gauge. Ideal for live electrical equipment and small liquid fires.",
         caution:
           "Beware of extreme cold (-78 °C) at the nozzle: risk of frostbite if you touch the horn.",
       },
       {
+        visual: "abc",
         name: "ABC Dry Powder Extinguisher",
         classes: "Classes A, B & C",
         badgeClass: "status-warn",
         tone: "tone-danger",
         locations: "Main corridors, chemistry laboratories, mechanical workshops, boiler room",
         usage:
-          "Fastest multi-purpose extinguisher for flammable liquids, gases, and solid fires.",
+          "Equipped with a pressure gauge and flexible hose. Fastest multi-purpose extinguisher for flammable liquids, gases, and solid fires.",
         caution:
           "Severely reduces visibility in enclosed spaces and powder is corrosive to electronic boards.",
       },
       {
+        visual: "eau",
         name: "Water Spray + Additive Extinguisher",
         classes: "Classes A & B",
         badgeClass: "status-safe",
@@ -385,8 +535,8 @@ const pageData: Record<
     ],
     inventory: [
       {
-        zone: "Academic Block A (Ground & Upper Floors)",
-        type: "Water Spray + Additive (6 L)",
+        zone: "Bloc TD (Ground & 1st Floor)",
+        type: "Water Spray + Additive (6 L) & ABC Powder",
         count: "8 units",
         status: "Operational",
         ok: true,
@@ -436,7 +586,7 @@ const pageData: Record<
     evacuateNote:
       "إذا تجاوز الحريق حجم سلة المهملات أو تصاعد دخان سام: قم بالإخلاء فوراً وأطلق الإنذار.",
     sec2Title: "2. أنواع المطفآت المتوفرة في حرم المدرسة (ENPA)",
-    sec2Sub: "الخصائص، أماكن التواجد واحتياطات الاستعمال.",
+    sec2Sub: "التعرف البصري، أماكن التواجد واحتياطات الاستعمال.",
     wherePrefix: "أماكن التواجد:",
     cautionPrefix: "تنبيه هام:",
     sec3Title: "3. كيفية استخدام المطفأة (فيديو توضيحي والخطوات الأربع)",
@@ -498,17 +648,19 @@ const pageData: Record<
     },
     extinguishers: [
       {
+        visual: "co2",
         name: "مطفأة ثاني أكسيد الكربون (CO₂)",
         classes: "الصنف B والكهرباء",
         badgeClass: "status-safe",
         tone: "tone-info",
         locations: "قاعات الإعلام الآلي، قاعات الخوادم، مخابر الإلكترونيك، اللوحات الكهربائية",
         usage:
-          "مثالية للأجهزة الموصولة بالكهرباء وحرائق السوائل الصغيرة. لا تترك أي أثر بعد الاستعمال.",
+          "تُميّز بفوهتها السوداء العريضة (البوق) وعدم وجود مؤشر ضغط. مثالية للأجهزة الموصولة بالكهرباء.",
         caution:
           "احذر البرودة الشديدة (-78 درجة مئوية) عند مخرج الفوهة: خطر الإصابة بحروق البرد عند لمس البوق.",
       },
       {
+        visual: "abc",
         name: "مطفأة البودرة الجافة ABC",
         classes: "الأصناف A و B و C",
         badgeClass: "status-warn",
@@ -520,6 +672,7 @@ const pageData: Record<
           "تُقلل الرؤية بشدة في الأماكن المغلقة والبودرة تسبب تآكل البطاقات الإلكترونية.",
       },
       {
+        visual: "eau",
         name: "مطفأة الماء المرشوش + مادة مضافة",
         classes: "الصنفان A و B",
         badgeClass: "status-safe",
@@ -555,8 +708,8 @@ const pageData: Record<
     ],
     inventory: [
       {
-        zone: "المبنى البيداغوجي A (الطابق الأرضي والعلوي)",
-        type: "ماء مرشوش + مادة مضافة (6 لتر)",
+        zone: "مبنى الأعمال الموجهة Bloc TD (الأرضي والأول)",
+        type: "ماء مرشوش + مادة مضافة (6 لتر) وبودرة ABC",
         count: "8 وحدات",
         status: "جاهزة للاستعمال",
         ok: true,
@@ -744,6 +897,21 @@ export function Extincteurs() {
       <div className="scenario-grid" style={{ marginTop: "14px", marginBottom: "28px" }}>
         {copy.extinguishers.map((ext) => (
           <div key={ext.name} className="scenario-card">
+            <div
+              style={{
+                width: "100%",
+                height: "196px",
+                background: "linear-gradient(180deg, #f8fafc 0%, #f1f5f9 100%)",
+                borderBottom: "1px solid var(--border)",
+                display: "flex",
+                alignItems: "center",
+                justifyContent: "center",
+                padding: "10px",
+              }}
+            >
+              <ExtinguisherIllustration kind={ext.visual} />
+            </div>
+
             <div className="scenario-body">
               <div
                 style={{
