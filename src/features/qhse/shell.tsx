@@ -4,8 +4,8 @@ import {
   LayoutDashboard,
   Map,
   FlaskConical,
-  Siren,
   Flame,
+  Siren,
   ClipboardList,
   QrCode,
   ChevronRight,
@@ -19,36 +19,39 @@ import {
   HeartPulse,
   Shield,
   LogOut,
+  Globe,
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { useQhse } from "./store";
 import { Admin } from "./admin";
 import { Chatbot } from "./chatbot";
 import { Modal } from "./common";
+import { useLanguage, type Lang } from "./i18n";
 
 export const navItems = [
-  { to: "/" as const, label: "Accueil", icon: LayoutDashboard },
-  { to: "/plans" as const, label: "Plans d’évacuation", icon: Map },
-  { to: "/produits" as const, label: "Produits chimiques & FDS", icon: FlaskConical },
-  { to: "/extincteurs" as const, label: "Extincteurs & Secours", icon: Flame },
-  { to: "/simulateur" as const, label: "Simulateur d’urgence", icon: Siren },
-  { to: "/signalements" as const, label: "Signalements", icon: ClipboardList },
-  { to: "/qr-codes" as const, label: "Générateur de QR codes", icon: QrCode },
+  { to: "/" as const, key: "navHome" as const, label: "Accueil", icon: LayoutDashboard },
+  { to: "/plans" as const, key: "navPlans" as const, label: "Plans d’évacuation", icon: Map },
+  { to: "/produits" as const, key: "navProducts" as const, label: "Produits chimiques & FDS", icon: FlaskConical },
+  { to: "/extincteurs" as const, key: "navExtinguishers" as const, label: "Extincteurs & Secours", icon: Flame },
+  { to: "/simulateur" as const, key: "navSimulator" as const, label: "Simulateur d’urgence", icon: Siren },
+  { to: "/signalements" as const, key: "navReports" as const, label: "Signalements", icon: ClipboardList },
+  { to: "/qr-codes" as const, key: "navQr" as const, label: "Générateur de QR codes", icon: QrCode },
 ];
 
 export function EmergencyContacts({ compact = false }: { compact?: boolean }) {
   const { data } = useQhse();
+  const { t } = useLanguage();
   return (
     <div className={compact ? "emergency-compact" : "emergency-contacts"}>
       {[
-        { label: "Protection Civile", number: data.phones.civil, icon: Phone, primary: true },
+        { label: t("civilProtection"), number: data.phones.civil, icon: Phone, primary: true },
         {
-          label: "Infirmerie ENPA",
+          label: t("infirmary"),
           number: data.phones.infirmary,
           icon: HeartPulse,
           primary: false,
         },
-        { label: "Sécurité du campus", number: data.phones.security, icon: Shield, primary: false },
+        { label: t("campusSecurity"), number: data.phones.security, icon: Shield, primary: false },
       ].map((c) => (
         <Button
           key={c.label}
@@ -71,7 +74,7 @@ export function EmergencyContacts({ compact = false }: { compact?: boolean }) {
               <c.icon />
               <span>
                 <strong>{c.label}</strong>
-                <small>À renseigner</small>
+                <small>{t("toFill")}</small>
               </span>
             </>
           )}
@@ -84,6 +87,7 @@ export function EmergencyContacts({ compact = false }: { compact?: boolean }) {
 export function AppShell({ children }: { children: ReactNode }) {
   const path = useRouterState({ select: (s) => s.location.pathname });
   const { data, admin, setAdmin, notice, setNotice } = useQhse();
+  const { lang, setLang, t } = useLanguage();
   const [menu, setMenu] = useState(false);
   const [adminOpen, setAdminOpen] = useState(false);
   const [alerts, setAlerts] = useState(false);
@@ -103,10 +107,10 @@ export function AppShell({ children }: { children: ReactNode }) {
             />
           </div>
           <span>
-            Smart QHSE<small>ENPA · CAMPUS SÉCURISÉ</small>
+            Smart QHSE<small>{t("brandSub")}</small>
           </span>
         </Link>
-        <div className="nav-label">ESPACE PRÉVENTION</div>
+        <div className="nav-label">{t("navSection")}</div>
         <nav>
           {navItems.map((item) => (
             <Button key={item.to} variant="nav" asChild>
@@ -117,7 +121,7 @@ export function AppShell({ children }: { children: ReactNode }) {
                 onClick={() => setMenu(false)}
               >
                 <item.icon size={19} />
-                <span>{item.label}</span>
+                <span>{t(item.key)}</span>
                 {item.to === "/signalements" && pending > 0 && (
                   <span className="nav-count">{pending}</span>
                 )}
@@ -128,11 +132,11 @@ export function AppShell({ children }: { children: ReactNode }) {
         <div className="sidebar-bottom">
           <div className="campus-card">
             <GraduationCap size={25} />
-            <strong>La sécurité, notre priorité.</strong>
-            <p>Un campus plus sûr commence par chacun de nous.</p>
+            <strong>{t("campusTitle")}</strong>
+            <p>{t("campusDesc")}</p>
             <div className="campus-tag">
               <span />
-              École Nationale Polytechnique d’Alger
+              {t("schoolName")}
             </div>
           </div>
           <Button
@@ -144,13 +148,13 @@ export function AppShell({ children }: { children: ReactNode }) {
             }}
           >
             <LockKeyhole size={16} />
-            {admin ? "Administration" : "Mode Admin"}
+            {admin ? t("administration") : t("adminMode")}
             <ChevronRight size={15} />
           </Button>
           {admin && (
             <Button variant="ghost" size="sm" onClick={() => setAdmin(false)}>
               <LogOut />
-              Quitter le mode Admin
+              {t("exitAdmin")}
             </Button>
           )}
           <small className="sidebar-copyright">© 2026 ENPA · Smart QHSE</small>
@@ -168,14 +172,49 @@ export function AppShell({ children }: { children: ReactNode }) {
             >
               <Menu />
             </Button>
-            <span>Plateforme QHSE – ENPA</span>
+            <span>{t("platformTitle")}</span>
             <ChevronRight size={14} />
-            <strong>{current?.label ?? "Accueil"}</strong>
+            <strong>{current ? t(current.key) : t("navHome")}</strong>
           </div>
           <div className="topbar-right">
+            <div
+              role="group"
+              aria-label="Sélecteur de langue"
+              style={{
+                display: "inline-flex",
+                alignItems: "center",
+                gap: "2px",
+                background: "var(--muted)",
+                padding: "3px",
+                borderRadius: "6px",
+                border: "1px solid var(--border)",
+              }}
+            >
+              <Globe size={13} style={{ margin: "0 5px", color: "var(--muted-foreground)" }} />
+              {(["fr", "en", "ar"] as Lang[]).map((code) => (
+                <button
+                  key={code}
+                  type="button"
+                  onClick={() => setLang(code)}
+                  style={{
+                    border: 0,
+                    borderRadius: "4px",
+                    padding: "3px 7px",
+                    fontSize: "10px",
+                    fontWeight: 800,
+                    cursor: "pointer",
+                    textTransform: "uppercase",
+                    background: lang === code ? "var(--primary)" : "transparent",
+                    color: lang === code ? "var(--primary-foreground)" : "var(--ink-soft)",
+                  }}
+                >
+                  {code}
+                </button>
+              ))}
+            </div>
             <span className="campus-status">
               <span />
-              Campus ENPA
+              {t("campusStatus")}
             </span>
             <Button
               variant="ghost"
@@ -214,20 +253,20 @@ export function AppShell({ children }: { children: ReactNode }) {
         <main className="main-content">{children}</main>
         <footer className="main-footer">
           <span>Smart QHSE – ENPA</span>
-          <span>Prévenir. Protéger. Agir.</span>
-          <span>École Nationale Polytechnique d’Alger · QHSE-GRI</span>
+          <span>{t("footerSlogan")}</span>
+          <span>{t("schoolName")} · QHSE-GRI</span>
         </footer>
       </div>
       <Admin open={adminOpen} onClose={() => setAdminOpen(false)} />
       <Chatbot />
-      <Modal title="Notifications" open={alerts} onClose={() => setAlerts(false)}>
+      <Modal title={t("notifications")} open={alerts} onClose={() => setAlerts(false)}>
         <p>
           {pending
             ? `${pending} signalement(s) en attente de traitement sur ce navigateur.`
-            : "Aucun signalement en attente."}
+            : t("noPending")}
         </p>
         <Link to="/signalements" onClick={() => setAlerts(false)} className="text-primary">
-          Voir les signalements →
+          {t("seeReports")}
         </Link>
         <p className="muted-note">
           Les plans et consignes de démonstration doivent être validés avant un usage sur le campus.
