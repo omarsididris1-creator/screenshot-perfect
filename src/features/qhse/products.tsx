@@ -16,13 +16,11 @@ import {
   Save,
   ExternalLink,
   Info,
-  X,
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { useQhse } from "./store";
 import { chemicalSchema, hazardLabels, type Chemical } from "./data";
 import { PageHeading, Modal, Hazard } from "./common";
-import { HazardGuide, type HazardKey } from "./hazard-guide";
 import { useLanguage, type Lang } from "./i18n";
 
 const blank: Chemical = {
@@ -62,7 +60,6 @@ const productsCopy: Record<
     searchAria: string;
     zoneAria: string;
     allZones: string;
-    activeHazardFilter: (label: string) => string;
     resultsCount: (n: number) => string;
     viewSheetBtn: string;
     editAria: (name: string) => string;
@@ -106,13 +103,12 @@ const productsCopy: Record<
     searchAria: "Rechercher un produit",
     zoneAria: "Filtrer par zone",
     allZones: "Toutes les zones",
-    activeHazardFilter: (label) => `Filtre danger : ${label}`,
     resultsCount: (n) => `${n} produit${n > 1 ? "s" : ""} trouvé${n > 1 ? "s" : ""}`,
     viewSheetBtn: "Consulter la fiche",
     editAria: (name) => `Modifier ${name}`,
     deleteAria: (name) => `Supprimer ${name}`,
     emptyTitle: "Aucun produit trouvé",
-    emptyDesc: "Essayez un autre nom, une autre zone ou réinitialisez le filtre de danger.",
+    emptyDesc: "Essayez un autre nom ou une autre zone.",
     resetFiltersBtn: "Réinitialiser les filtres",
     sheetFallbackTitle: "Fiche produit",
     ppeTitle: "EPI requis",
@@ -136,15 +132,7 @@ const productsCopy: Record<
     deleteModalTitle: "Supprimer le produit ?",
     deleteModalDesc: (name) => `La fiche « ${name} » sera supprimée de ce navigateur.`,
     confirmDeleteBtn: "Confirmer la suppression",
-    hazards: {
-      corrosive: "Corrosif",
-      flame: "Inflammable",
-      toxic: "Toxique",
-      warning: "Irritant",
-      oxidizer: "Comburant",
-      health: "Danger santé",
-      environment: "Environnement",
-    },
+    hazards: {},
   },
   en: {
     eyebrow: "LABORATORIES & STORAGE",
@@ -157,13 +145,12 @@ const productsCopy: Record<
     searchAria: "Search a chemical",
     zoneAria: "Filter by zone",
     allZones: "All zones",
-    activeHazardFilter: (label) => `Hazard filter: ${label}`,
     resultsCount: (n) => `${n} chemical${n > 1 ? "s" : ""} found`,
     viewSheetBtn: "View safety sheet",
     editAria: (name) => `Edit ${name}`,
     deleteAria: (name) => `Delete ${name}`,
     emptyTitle: "No chemicals found",
-    emptyDesc: "Try another name, select a different zone, or clear the hazard filter.",
+    emptyDesc: "Try another name or select a different zone.",
     resetFiltersBtn: "Reset filters",
     sheetFallbackTitle: "Chemical safety sheet",
     ppeTitle: "Required PPE",
@@ -189,12 +176,12 @@ const productsCopy: Record<
     confirmDeleteBtn: "Confirm deletion",
     hazards: {
       corrosive: "Corrosive",
-      flame: "Flammable",
+      flammable: "Flammable",
       toxic: "Toxic",
-      warning: "Irritant",
+      irritant: "Irritant / Harmful",
       oxidizer: "Oxidizer",
       health: "Health hazard",
-      environment: "Environment",
+      environment: "Environmental hazard",
     },
   },
   ar: {
@@ -208,13 +195,12 @@ const productsCopy: Record<
     searchAria: "البحث عن مادة",
     zoneAria: "تصفية حسب المنطقة",
     allZones: "جميع المناطق",
-    activeHazardFilter: (label) => `تصفية الخطر: ${label}`,
     resultsCount: (n) => `تم العثور على ${n} مادة`,
     viewSheetBtn: "الاطلاع على البطاقة",
     editAria: (name) => `تعديل ${name}`,
     deleteAria: (name) => `حذف ${name}`,
     emptyTitle: "لم يتم العثور على أي مادة",
-    emptyDesc: "جرّب اسماً آخر أو منطقة مختلفة أو ألغِ تصفية الخطر.",
+    emptyDesc: "جرّب اسماً آخر أو اختر منطقة مختلفة.",
     resetFiltersBtn: "إعادة ضبط البحث",
     sheetFallbackTitle: "بطاقة المادة الكيميائية",
     ppeTitle: "معدات الحماية الفردية (EPI)",
@@ -240,9 +226,9 @@ const productsCopy: Record<
     confirmDeleteBtn: "تأكيد الحذف",
     hazards: {
       corrosive: "مادة أكّالة",
-      flame: "قابل للاشتعال",
+      flammable: "قابل للاشتعال",
       toxic: "سام",
-      warning: "مهيّج / ضار",
+      irritant: "مهيّج / ضار",
       oxidizer: "مؤكسد",
       health: "خطر على الصحة",
       environment: "خطر على البيئة",
@@ -259,7 +245,6 @@ export function Products() {
   const search = useSearch({ from: "/produits" });
   const navigate = useNavigate();
   const [query, setQuery] = useState("");
-  const [selectedHazard, setSelectedHazard] = useState<HazardKey | null>(null);
   const zone = search.zone ?? "Toutes les zones";
   const selected = data.chemicals.find((c) => c.id === search.produit) ?? null;
   const [editing, setEditing] = useState<Chemical | null>(null);
@@ -274,7 +259,6 @@ export function Products() {
   const filtered = data.chemicals.filter(
     (c) =>
       (zone === "Toutes les zones" || c.zone === zone) &&
-      (!selectedHazard || c.hazards.includes(selectedHazard)) &&
       (c.name + " " + c.formula)
         .toLowerCase()
         .normalize("NFD")
@@ -384,9 +368,6 @@ export function Products() {
         <Info size={16} />
         <span>{copy.localNote}</span>
       </div>
-
-      <HazardGuide selectedHazard={selectedHazard} onSelectHazard={setSelectedHazard} />
-
       <div className="toolbar">
         <div className="search-field">
           <Search />
@@ -414,20 +395,6 @@ export function Products() {
             </option>
           ))}
         </select>
-        {selectedHazard && (
-          <Button
-            type="button"
-            variant="outline"
-            size="sm"
-            onClick={() => setSelectedHazard(null)}
-            style={{ borderColor: "#dc2626", color: "#dc2626" }}
-          >
-            {copy.activeHazardFilter(
-              getHazardLabel(selectedHazard, hazardLabels[selectedHazard] ?? selectedHazard),
-            )}
-            <X size={14} />
-          </Button>
-        )}
       </div>
       <p className="results-count">{copy.resultsCount(filtered.length)}</p>
       <div className="chemical-grid">
@@ -435,39 +402,10 @@ export function Products() {
           <article key={c.id} className="chemical-card">
             <div className="chemical-card-top">
               <div className="formula">{c.formula}</div>
-              <div className="hazards" style={{ alignItems: "flex-start" }}>
-                {c.hazards.slice(0, 3).map((h) => {
-                  const label = getHazardLabel(h, hazardLabels[h] ?? h);
-                  return (
-                    <div
-                      key={h}
-                      title={label}
-                      style={{
-                        display: "flex",
-                        flexDirection: "column",
-                        alignItems: "center",
-                        gap: "3px",
-                      }}
-                    >
-                      <Hazard kind={h} />
-                      <span
-                        style={{
-                          fontSize: "10px",
-                          fontWeight: 700,
-                          color: "#991b1b",
-                          background: "#fef2f2",
-                          border: "1px solid #fecaca",
-                          borderRadius: "4px",
-                          padding: "1px 5px",
-                          lineHeight: 1.2,
-                          whiteSpace: "nowrap",
-                        }}
-                      >
-                        {label}
-                      </span>
-                    </div>
-                  );
-                })}
+              <div className="hazards">
+                {c.hazards.slice(0, 3).map((h) => (
+                  <Hazard kind={h} key={h} />
+                ))}
               </div>
             </div>
             <h3>{c.name}</h3>
@@ -523,7 +461,6 @@ export function Products() {
             variant="ghost"
             onClick={() => {
               setQuery("");
-              setSelectedHazard(null);
               void navigate({ to: "/produits", search: {} });
             }}
           >
