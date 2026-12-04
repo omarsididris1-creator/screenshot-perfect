@@ -21,6 +21,8 @@ import { Button } from "@/components/ui/button";
 import { useQhse } from "./store";
 import { chemicalSchema, hazardLabels, type Chemical } from "./data";
 import { PageHeading, Modal, Hazard } from "./common";
+import { useLanguage, type Lang } from "./i18n";
+
 const blank: Chemical = {
   id: "",
   name: "",
@@ -32,6 +34,7 @@ const blank: Chemical = {
   accident: "",
   fds: "",
 };
+
 const emptyToolSchema = { type: "object", properties: {}, additionalProperties: false } as const;
 const filterToolSchema = {
   type: "object",
@@ -44,8 +47,201 @@ const filterToolSchema = {
   },
   additionalProperties: false,
 } as const;
+
+const productsCopy: Record<
+  Lang,
+  {
+    eyebrow: string;
+    title: string;
+    description: string;
+    addBtn: string;
+    localNote: string;
+    searchPlaceholder: string;
+    searchAria: string;
+    zoneAria: string;
+    allZones: string;
+    resultsCount: (n: number) => string;
+    viewSheetBtn: string;
+    editAria: (name: string) => string;
+    deleteAria: (name: string) => string;
+    emptyTitle: string;
+    emptyDesc: string;
+    resetFiltersBtn: string;
+    sheetFallbackTitle: string;
+    ppeTitle: string;
+    incompTitle: string;
+    accidentTitle: string;
+    openSdsBtn: string;
+    noSdsNote: string;
+    modalEditTitle: string;
+    modalAddTitle: string;
+    fieldName: string;
+    fieldFormula: string;
+    fieldZone: string;
+    fieldHazards: string;
+    fieldPpe: string;
+    fieldIncomp: string;
+    fieldAccident: string;
+    fieldSds: string;
+    saveBtn: string;
+    errHttps: string;
+    errFields: string;
+    deleteModalTitle: string;
+    deleteModalDesc: (name: string) => string;
+    confirmDeleteBtn: string;
+    hazards: Record<string, string>;
+  }
+> = {
+  fr: {
+    eyebrow: "LABORATOIRES & MAGASIN",
+    title: "Produits chimiques & FDS",
+    description: "Identifiez les dangers et retrouvez les précautions essentielles avant toute manipulation.",
+    addBtn: "Ajouter un produit",
+    localNote:
+      "Fiches de synthèse de démonstration, et non FDS officielles. La classification dépend de la concentration et du fournisseur. Consultez toujours la FDS à jour ; les pictogrammes ci-dessous sont indicatifs.",
+    searchPlaceholder: "Rechercher un produit ou une formule…",
+    searchAria: "Rechercher un produit",
+    zoneAria: "Filtrer par zone",
+    allZones: "Toutes les zones",
+    resultsCount: (n) => `${n} produit${n > 1 ? "s" : ""} trouvé${n > 1 ? "s" : ""}`,
+    viewSheetBtn: "Consulter la fiche",
+    editAria: (name) => `Modifier ${name}`,
+    deleteAria: (name) => `Supprimer ${name}`,
+    emptyTitle: "Aucun produit trouvé",
+    emptyDesc: "Essayez un autre nom ou une autre zone.",
+    resetFiltersBtn: "Réinitialiser les filtres",
+    sheetFallbackTitle: "Fiche produit",
+    ppeTitle: "EPI requis",
+    incompTitle: "Incompatibilités de stockage",
+    accidentTitle: "En cas d’accident",
+    openSdsBtn: "Ouvrir la FDS fournisseur",
+    noSdsNote: "FDS fournisseur non jointe. Demandez-la au responsable du laboratoire.",
+    modalEditTitle: "Modifier le produit",
+    modalAddTitle: "Ajouter un produit",
+    fieldName: "Nom",
+    fieldFormula: "Formule chimique",
+    fieldZone: "Zone de stockage",
+    fieldHazards: "Dangers SGH / CLP",
+    fieldPpe: "EPI obligatoires",
+    fieldIncomp: "Incompatibilités de stockage",
+    fieldAccident: "Conduite à tenir en cas d’accident",
+    fieldSds: "Lien FDS fournisseur (HTTPS)",
+    saveBtn: "Enregistrer le produit",
+    errHttps: "La FDS doit être une adresse HTTPS.",
+    errFields: "Vérifiez les champs du produit.",
+    deleteModalTitle: "Supprimer le produit ?",
+    deleteModalDesc: (name) => `La fiche « ${name} » sera supprimée de ce navigateur.`,
+    confirmDeleteBtn: "Confirmer la suppression",
+    hazards: {},
+  },
+  en: {
+    eyebrow: "LABORATORIES & STORAGE",
+    title: "Chemicals & SDS",
+    description: "Identify chemical hazards and review essential safety precautions before handling.",
+    addBtn: "Add chemical",
+    localNote:
+      "Demonstration summary sheets, not official Safety Data Sheets (SDS). Classification depends on concentration and supplier. Always consult the up-to-date SDS; pictograms below are indicative.",
+    searchPlaceholder: "Search a chemical name or formula…",
+    searchAria: "Search a chemical",
+    zoneAria: "Filter by zone",
+    allZones: "All zones",
+    resultsCount: (n) => `${n} chemical${n > 1 ? "s" : ""} found`,
+    viewSheetBtn: "View safety sheet",
+    editAria: (name) => `Edit ${name}`,
+    deleteAria: (name) => `Delete ${name}`,
+    emptyTitle: "No chemicals found",
+    emptyDesc: "Try another name or select a different zone.",
+    resetFiltersBtn: "Reset filters",
+    sheetFallbackTitle: "Chemical safety sheet",
+    ppeTitle: "Required PPE",
+    incompTitle: "Storage incompatibilities",
+    accidentTitle: "In case of accident",
+    openSdsBtn: "Open supplier SDS",
+    noSdsNote: "Supplier SDS not attached. Request it from the laboratory supervisor.",
+    modalEditTitle: "Edit chemical",
+    modalAddTitle: "Add chemical",
+    fieldName: "Name",
+    fieldFormula: "Chemical formula",
+    fieldZone: "Storage zone",
+    fieldHazards: "GHS / CLP Hazards",
+    fieldPpe: "Mandatory PPE",
+    fieldIncomp: "Storage incompatibilities",
+    fieldAccident: "Emergency response procedure",
+    fieldSds: "Supplier SDS URL (HTTPS)",
+    saveBtn: "Save chemical",
+    errHttps: "The SDS link must be an HTTPS URL.",
+    errFields: "Please check the chemical fields.",
+    deleteModalTitle: "Delete chemical?",
+    deleteModalDesc: (name) => `The safety sheet "${name}" will be removed from this browser.`,
+    confirmDeleteBtn: "Confirm deletion",
+    hazards: {
+      corrosive: "Corrosive",
+      flammable: "Flammable",
+      toxic: "Toxic",
+      irritant: "Irritant / Harmful",
+      oxidizer: "Oxidizer",
+      health: "Health hazard",
+      environment: "Environmental hazard",
+    },
+  },
+  ar: {
+    eyebrow: "المخابر ومخزن المواد",
+    title: "المواد الكيميائية وبطاقات السلامة (FDS)",
+    description: "تعرّف على المخاطر الكيميائية والاحتياطات الأساسية قبل أي عملية مناولة.",
+    addBtn: "إضافة مادة كيميائية",
+    localNote:
+      "بطاقات ملخصة تجريبية وليست بطاقات سلامة رسمية. يعتمد التصنيف على التركيز والمورّد. راجع دائماً بطاقة السلامة المحدّثة؛ الرموز أدناه استرشادية.",
+    searchPlaceholder: "ابحث عن اسم المادة أو الصيغة الكيميائية…",
+    searchAria: "البحث عن مادة",
+    zoneAria: "تصفية حسب المنطقة",
+    allZones: "جميع المناطق",
+    resultsCount: (n) => `تم العثور على ${n} مادة`,
+    viewSheetBtn: "الاطلاع على البطاقة",
+    editAria: (name) => `تعديل ${name}`,
+    deleteAria: (name) => `حذف ${name}`,
+    emptyTitle: "لم يتم العثور على أي مادة",
+    emptyDesc: "جرّب اسماً آخر أو اختر منطقة مختلفة.",
+    resetFiltersBtn: "إعادة ضبط البحث",
+    sheetFallbackTitle: "بطاقة المادة الكيميائية",
+    ppeTitle: "معدات الحماية الفردية (EPI)",
+    incompTitle: "موانع التخزين المشترك",
+    accidentTitle: "التصرف في حالة وقوع حادث",
+    openSdsBtn: "فتح بطاقة سلامة المورّد",
+    noSdsNote: "بطاقة سلامة المورّد غير مرفقة. اطلبها من مسؤول المخبر.",
+    modalEditTitle: "تعديل المادة",
+    modalAddTitle: "إضافة مادة كيميائية",
+    fieldName: "اسم المادة",
+    fieldFormula: "الصيغة الكيميائية",
+    fieldZone: "منطقة التخزين",
+    fieldHazards: "تصنيف المخاطر (GHS / CLP)",
+    fieldPpe: "معدات الحماية الإلزامية",
+    fieldIncomp: "موانع التخزين المشترك",
+    fieldAccident: "الإجراءات الواجب اتخاذها عند الحادث",
+    fieldSds: "رابط بطاقة السلامة (HTTPS)",
+    saveBtn: "حفظ المادة",
+    errHttps: "يجب أن يبدأ رابط بطاقة السلامة بـ HTTPS.",
+    errFields: "يرجى التحقق من بيانات المادة.",
+    deleteModalTitle: "حذف المادة الكيميائية؟",
+    deleteModalDesc: (name) => `سيتم حذف بطاقة « ${name} » من هذا المتصفح.`,
+    confirmDeleteBtn: "تأكيد الحذف",
+    hazards: {
+      corrosive: "مادة أكّالة",
+      flammable: "قابل للاشتعال",
+      toxic: "سام",
+      irritant: "مهيّج / ضار",
+      oxidizer: "مؤكسد",
+      health: "خطر على الصحة",
+      environment: "خطر على البيئة",
+    },
+  },
+};
+
 export function Products() {
   const { data, update, admin, ready } = useQhse();
+  const { lang } = useLanguage();
+  const copy = productsCopy[lang];
+  const getHazardLabel = (key: string, fallback: string) => copy.hazards[key] ?? fallback;
+
   const search = useSearch({ from: "/produits" });
   const navigate = useNavigate();
   const [query, setQuery] = useState("");
@@ -54,10 +250,12 @@ export function Products() {
   const [editing, setEditing] = useState<Chemical | null>(null);
   const [deleting, setDeleting] = useState<Chemical | null>(null);
   const [error, setError] = useState("");
+
   const normalized = query
     .toLowerCase()
     .normalize("NFD")
     .replace(/[\u0300-\u036f]/g, "");
+
   const filtered = data.chemicals.filter(
     (c) =>
       (zone === "Toutes les zones" || c.zone === zone) &&
@@ -67,10 +265,12 @@ export function Products() {
         .replace(/[\u0300-\u036f]/g, "")
         .includes(normalized),
   );
+
   function changeQuery(value: string) {
     if (typeof value !== "string") throw new Error("La recherche doit être une chaîne de texte.");
     setQuery(value);
   }
+
   function changeZone(value: string) {
     if (typeof value !== "string") throw new Error("La zone doit être une chaîne de texte.");
     if (value !== "Toutes les zones" && !data.chemicals.some((c) => c.zone === value)) {
@@ -78,6 +278,7 @@ export function Products() {
     }
     void navigate({ to: "/produits", search: { zone: value } });
   }
+
   useWebMCP({
     name: "list_products",
     description: "Liste les fiches produits actuellement visibles avec leurs identifiants.",
@@ -90,6 +291,7 @@ export function Products() {
         return filtered.map((c) => `${c.id}: ${c.name} (${c.formula}) — ${c.zone}`).join("\n");
       }),
   });
+
   useWebMCP({
     name: "filter_products",
     description: "Recherche un produit ou change la zone affichée sur la page Produits.",
@@ -107,13 +309,14 @@ export function Products() {
         return "Filtres de produits appliqués.";
       }),
   });
+
   function save(e: FormEvent<HTMLFormElement>) {
     e.preventDefault();
     if (!admin || !editing) return;
     const f = new FormData(e.currentTarget);
     const fds = String(f.get("fds")).trim();
     if (fds && !/^https:\/\//.test(fds)) {
-      setError("La FDS doit être une adresse HTTPS.");
+      setError(copy.errHttps);
       return;
     }
     const parsed = chemicalSchema.safeParse({
@@ -128,7 +331,7 @@ export function Products() {
       fds,
     });
     if (!parsed.success) {
-      setError("Vérifiez les champs du produit.");
+      setError(copy.errFields);
       return;
     }
     const next = parsed.data;
@@ -136,15 +339,17 @@ export function Products() {
     setEditing(null);
     setError("");
   }
+
   function close() {
     void navigate({ to: "/produits", search: { ...(search.zone ? { zone: search.zone } : {}) } });
   }
+
   return (
     <>
       <PageHeading
-        eyebrow="LABORATOIRES & MAGASIN"
-        title="Produits chimiques & FDS"
-        description="Identifiez les dangers et retrouvez les précautions essentielles avant toute manipulation."
+        eyebrow={copy.eyebrow}
+        title={copy.title}
+        description={copy.description}
         action={
           admin ? (
             <Button
@@ -154,49 +359,44 @@ export function Products() {
               }}
             >
               <Plus />
-              Ajouter un produit
+              {copy.addBtn}
             </Button>
           ) : undefined
         }
       />
       <div className="local-note">
         <Info size={16} />
-        <span>
-          Fiches de synthèse de démonstration, et non FDS officielles. La classification dépend de
-          la concentration et du fournisseur. Consultez toujours la FDS à jour ; les pictogrammes
-          ci-dessous sont indicatifs.
-        </span>
+        <span>{copy.localNote}</span>
       </div>
       <div className="toolbar">
         <div className="search-field">
           <Search />
           <input
-            aria-label="Rechercher un produit"
-            placeholder="Rechercher un produit ou une formule…"
+            aria-label={copy.searchAria}
+            placeholder={copy.searchPlaceholder}
             value={query}
             onChange={(e) => changeQuery(e.target.value)}
           />
         </div>
         <select
-          aria-label="Filtrer par zone"
+          aria-label={copy.zoneAria}
           value={zone}
           onChange={(e) => changeZone(e.target.value)}
         >
-          <option>Toutes les zones</option>
+          <option value="Toutes les zones">{copy.allZones}</option>
           {[
             ...new Set(data.chemicals.map((c) => c.zone)),
             ...(search.zone && !data.chemicals.some((c) => c.zone === search.zone)
               ? [search.zone]
               : []),
           ].map((z) => (
-            <option key={z}>{z}</option>
+            <option key={z} value={z}>
+              {z}
+            </option>
           ))}
         </select>
       </div>
-      <p className="results-count">
-        {filtered.length} produit{filtered.length > 1 ? "s" : ""} trouvé
-        {filtered.length > 1 ? "s" : ""}
-      </p>
+      <p className="results-count">{copy.resultsCount(filtered.length)}</p>
       <div className="chemical-grid">
         {filtered.map((c) => (
           <article key={c.id} className="chemical-card">
@@ -222,7 +422,7 @@ export function Products() {
                   void navigate({ to: "/produits", search: { ...search, produit: c.id } })
                 }
               >
-                Consulter la fiche
+                {copy.viewSheetBtn}
                 <ArrowRight />
               </Button>
               {admin && (
@@ -230,7 +430,7 @@ export function Products() {
                   <Button
                     size="icon"
                     variant="ghost"
-                    aria-label={`Modifier ${c.name}`}
+                    aria-label={copy.editAria(c.name)}
                     onClick={() => {
                       setEditing(c);
                       setError("");
@@ -241,7 +441,7 @@ export function Products() {
                   <Button
                     size="icon"
                     variant="ghost"
-                    aria-label={`Supprimer ${c.name}`}
+                    aria-label={copy.deleteAria(c.name)}
                     onClick={() => setDeleting(c)}
                   >
                     <Trash2 />
@@ -255,8 +455,8 @@ export function Products() {
       {!filtered.length && (
         <div className="empty-state">
           <FlaskConical />
-          <h3>Aucun produit trouvé</h3>
-          <p>Essayez un autre nom ou une autre zone.</p>
+          <h3>{copy.emptyTitle}</h3>
+          <p>{copy.emptyDesc}</p>
           <Button
             variant="ghost"
             onClick={() => {
@@ -264,12 +464,12 @@ export function Products() {
               void navigate({ to: "/produits", search: {} });
             }}
           >
-            Réinitialiser les filtres
+            {copy.resetFiltersBtn}
           </Button>
         </div>
       )}
       <Modal
-        title={selected ? `${selected.name} · ${selected.formula}` : "Fiche produit"}
+        title={selected ? `${selected.name} · ${selected.formula}` : copy.sheetFallbackTitle}
         open={Boolean(selected)}
         onClose={close}
       >
@@ -284,7 +484,7 @@ export function Products() {
                 {selected.hazards.map((h) => (
                   <div key={h} className="flex items-center gap-2">
                     <Hazard kind={h} />
-                    <small>{hazardLabels[h]}</small>
+                    <small>{getHazardLabel(h, hazardLabels[h])}</small>
                   </div>
                 ))}
               </div>
@@ -292,21 +492,21 @@ export function Products() {
             <section>
               <h3>
                 <ShieldCheck size={18} className="text-primary" />
-                EPI requis
+                {copy.ppeTitle}
               </h3>
               <p>{selected.ppe}</p>
             </section>
             <section>
               <h3>
                 <Layers size={18} />
-                Incompatibilités de stockage
+                {copy.incompTitle}
               </h3>
               <p>{selected.incompatibility}</p>
             </section>
             <section>
               <h3>
                 <AlertTriangle size={18} className="text-destructive" />
-                En cas d’accident
+                {copy.accidentTitle}
               </h3>
               <p>{selected.accident}</p>
             </section>
@@ -314,19 +514,17 @@ export function Products() {
               <Button asChild variant="outline">
                 <a href={selected.fds} target="_blank" rel="noopener noreferrer">
                   <ExternalLink />
-                  Ouvrir la FDS fournisseur
+                  {copy.openSdsBtn}
                 </a>
               </Button>
             ) : (
-              <p className="muted-note">
-                FDS fournisseur non jointe. Demandez-la au responsable du laboratoire.
-              </p>
+              <p className="muted-note">{copy.noSdsNote}</p>
             )}
           </div>
         )}
       </Modal>
       <Modal
-        title={editing?.id ? "Modifier le produit" : "Ajouter un produit"}
+        title={editing?.id ? copy.modalEditTitle : copy.modalAddTitle}
         open={Boolean(editing)}
         onClose={() => setEditing(null)}
       >
@@ -334,20 +532,20 @@ export function Products() {
           <form className="form-stack" onSubmit={save}>
             <div className="form-grid">
               <label>
-                Nom
+                {copy.fieldName}
                 <input name="name" required defaultValue={editing.name} />
               </label>
               <label>
-                Formule chimique
+                {copy.fieldFormula}
                 <input name="formula" required defaultValue={editing.formula} />
               </label>
             </div>
             <label>
-              Zone de stockage
+              {copy.fieldZone}
               <input name="zone" required defaultValue={editing.zone} />
             </label>
             <fieldset>
-              <legend className="mb-3 text-sm font-semibold">Dangers SGH / CLP</legend>
+              <legend className="mb-3 text-sm font-semibold">{copy.fieldHazards}</legend>
               <div className="grid grid-cols-2 gap-3">
                 {Object.entries(hazardLabels).map(([key, label]) => (
                   <label key={key} className="flex-row items-center font-normal">
@@ -358,41 +556,41 @@ export function Products() {
                       className="w-4"
                       defaultChecked={editing.hazards.some((h) => h === key)}
                     />
-                    {label}
+                    {getHazardLabel(key, label)}
                   </label>
                 ))}
               </div>
             </fieldset>
             <label>
-              EPI obligatoires
+              {copy.fieldPpe}
               <textarea name="ppe" required defaultValue={editing.ppe} />
             </label>
             <label>
-              Incompatibilités de stockage
+              {copy.fieldIncomp}
               <textarea name="incompatibility" required defaultValue={editing.incompatibility} />
             </label>
             <label>
-              Conduite à tenir en cas d’accident
+              {copy.fieldAccident}
               <textarea name="accident" required defaultValue={editing.accident} />
             </label>
             <label>
-              Lien FDS fournisseur (HTTPS)
+              {copy.fieldSds}
               <input name="fds" type="url" defaultValue={editing.fds} placeholder="https://…" />
             </label>
             {error && <p className="error-message">{error}</p>}
             <Button type="submit">
               <Save />
-              Enregistrer le produit
+              {copy.saveBtn}
             </Button>
           </form>
         )}
       </Modal>
       <Modal
-        title="Supprimer le produit ?"
+        title={copy.deleteModalTitle}
         open={Boolean(deleting)}
         onClose={() => setDeleting(null)}
       >
-        <p>La fiche « {deleting?.name} » sera supprimée de ce navigateur.</p>
+        <p>{copy.deleteModalDesc(deleting?.name ?? "")}</p>
         <Button
           variant="destructive"
           onClick={() => {
@@ -402,7 +600,7 @@ export function Products() {
           }}
         >
           <Trash2 />
-          Confirmer la suppression
+          {copy.confirmDeleteBtn}
         </Button>
       </Modal>
     </>
