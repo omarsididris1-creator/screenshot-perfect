@@ -907,3 +907,51 @@ export function Extincteurs() {
     </div>
   );
 }
+<h2>{copy.sec4Title}</h2>
+          <p className="section-subtitle">{copy.sec4Sub}</p>
+        </div>
+      </div>
+
+      <div className="table-scroll">
+        <table>
+          <thead>
+            <tr>
+              <th>{copy.thZone}</th>
+              <th>{copy.thType}</th>
+              <th>{copy.thCount}</th>
+              <th>{copy.thStatus}</th>
+            </tr>
+          </thead>
+          <tbody>
+            {copy.inventory.map((row) => (
+              <tr key={row.zone}>
+                <td>
+                  <strong>{row.zone}</strong>
+                </td>
+                <td>{row.type}</td>
+                <td>{row.count}</td>
+                <td>
+                  <span className={`status ${row.ok ? "status-safe" : "status-warn"}`}>
+                    <span />
+                    {row.status}
+                  </span>
+                </td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+
+      <div className="local-note">
+        <Info size={18} />
+        <div>
+          <strong>{copy.goldenRuleTitle}</strong> {copy.goldenRuleBeforeLink}
+          <Link to="/signalements" style={{ color: "var(--primary)", fontWeight: 700 }}>
+            {copy.goldenRuleLink}
+          </Link>
+          {copy.goldenRuleAfterLink}
+        </div>
+      </div>
+    </div>
+  );
+}
