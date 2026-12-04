@@ -14,6 +14,7 @@ import appCss from "../styles.css?url";
 import { reportLovableError } from "../lib/lovable-error-reporting";
 import { QhseProvider } from "../features/qhse/store";
 import { AppShell } from "../features/qhse/shell";
+import { LanguageProvider } from "../features/qhse/i18n";
 
 function NotFoundComponent() {
   return (
@@ -77,9 +78,6 @@ function ErrorComponent({ error, reset }: ErrorComponentProps) {
 
 export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()({
   head: () => ({
-    // Replace these placeholders with the app's name and description when first building the app.
-    // Each content route, / included, must still set its own head(). Never add og:image or
-    // twitter:image here: every page without its own would inherit the root's preview image.
     meta: [
       { charSet: "utf-8" },
       { name: "viewport", content: "width=device-width, initial-scale=1" },
@@ -96,10 +94,10 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
         rel: "stylesheet",
         href: appCss,
       },
-     { rel: "icon", href: "/favicon.ico?v=2", type: "image/jpeg" },
+      { rel: "icon", href: "/favicon.ico?v=2", type: "image/jpeg" },
       {
         rel: "stylesheet",
-        href: "https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&display=swap",
+        href: "https://fonts.googleapis.com/css2?family=Cairo:wght@500;600;700;800&family=Manrope:wght@400;500;600;700;800&display=swap",
       },
     ],
   }),
@@ -128,12 +126,13 @@ function RootComponent() {
 
   return (
     <QueryClientProvider client={queryClient}>
-      {/* Required: nested routes render here. Removing <Outlet /> breaks all child routes. */}
-      <QhseProvider>
-        <AppShell>
-          <Outlet />
-        </AppShell>
-      </QhseProvider>
+      <LanguageProvider>
+        <QhseProvider>
+          <AppShell>
+            <Outlet />
+          </AppShell>
+        </QhseProvider>
+      </LanguageProvider>
     </QueryClientProvider>
   );
 }
