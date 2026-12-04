@@ -1,6 +1,6 @@
 import { z } from "zod";
 export const buildings = [
-  "Bloc Pédagogique",
+  "Bloc TD",
   "Génie des Procédés / Chimie",
   "Magasin Central",
 ] as const;
