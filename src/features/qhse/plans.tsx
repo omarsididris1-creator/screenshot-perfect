@@ -27,7 +27,7 @@ import { FloorPlan } from "./floor-plan";
 import { useLanguage, type Lang } from "./i18n";
 
 const builtInPlans: Record<string, { image: string; markers: Marker[] }> = {
-  "Bloc Pédagogique": {
+  "Bloc TD": {
     image: "/bloc-td-rdc.jpg",
     markers: [
       {
@@ -95,7 +95,7 @@ const builtInPlans: Record<string, { image: string; markers: Marker[] }> = {
       },
     ],
   },
-  "Bloc Pédagogique — 1er étage": {
+  "Bloc TD — 1er étage": {
     image: "/bloc-td-etage1.jpg",
     markers: [
       {
@@ -185,7 +185,7 @@ function EvacuationFlowOverlay({ floor }: { floor: string }) {
         </marker>
       </defs>
 
-      {/* Flux depuis les salles Nord (Classes 06/12, 05/11, 04/10) vers le dégagement */}
+      {/* Flux depuis les salles Nord vers le dégagement */}
       <path
         d="M 21 36 L 29 36 L 29 48.5 L 13 48.5"
         fill="none"
@@ -210,7 +210,7 @@ function EvacuationFlowOverlay({ floor }: { floor: string }) {
         strokeDasharray="1.4 0.9"
       />
 
-      {/* Flux depuis le Bureau et les salles Sud (Classes 03/09, 02/08, 01/07) */}
+      {/* Flux depuis le Bureau et les salles Sud */}
       <path
         d="M 18 60 L 20 60 L 20 48.5 L 13 48.5"
         fill="none"
@@ -242,7 +242,6 @@ function EvacuationFlowOverlay({ floor }: { floor: string }) {
 
       {isGround ? (
         <>
-          {/* Sortie Ouest vers extérieur */}
           <path
             d="M 10.5 48.5 L 10.5 64"
             fill="none"
@@ -251,7 +250,6 @@ function EvacuationFlowOverlay({ floor }: { floor: string }) {
             strokeDasharray="1.4 0.9"
             markerEnd="url(#evac-arrow-green)"
           />
-          {/* Sortie Est vers point de rassemblement vert */}
           <path
             d="M 87.5 48.5 L 87.5 76"
             fill="none"
@@ -263,7 +261,6 @@ function EvacuationFlowOverlay({ floor }: { floor: string }) {
         </>
       ) : (
         <>
-          {/* Montée/descente vers escaliers d'évacuation Ouest et Est */}
           <path
             d="M 9.5 48.5 L 9.5 40"
             fill="none"
@@ -731,9 +728,7 @@ export function Plans() {
                             alt={`${building} — ${displayedFloor}`}
                             style={{ width: "100%", height: "auto", display: "block" }}
                           />
-                          {building === "Bloc Pédagogique" && (
-                            <EvacuationFlowOverlay floor={floor} />
-                          )}
+                          {building === "Bloc TD" && <EvacuationFlowOverlay floor={floor} />}
                         </>
                       ) : (
                         <FloorPlan building={building} floor={floor} />
