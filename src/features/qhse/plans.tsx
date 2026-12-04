@@ -33,7 +33,7 @@ const builtInPlans: Record<string, { image: string; markers: Marker[] }> = {
       {
         id: "td-rdc-exit-ouest",
         x: 10.5,
-        y: 54.5,
+        y: 55,
         kind: "Issue de secours",
         status: "Issue principale Ouest",
         instruction:
@@ -42,7 +42,7 @@ const builtInPlans: Record<string, { image: string; markers: Marker[] }> = {
       {
         id: "td-rdc-exit-est",
         x: 87.5,
-        y: 54.5,
+        y: 55,
         kind: "Issue de secours",
         status: "Issue principale Est",
         instruction:
@@ -51,7 +51,7 @@ const builtInPlans: Record<string, { image: string; markers: Marker[] }> = {
       {
         id: "td-rdc-eau",
         x: 21.5,
-        y: 48,
+        y: 48.5,
         kind: "Extincteur Eau",
         status: "Couloir Ouest (Classes 03 & 06)",
         instruction:
@@ -60,7 +60,7 @@ const builtInPlans: Record<string, { image: string; markers: Marker[] }> = {
       {
         id: "td-rdc-abc",
         x: 45,
-        y: 48,
+        y: 48.5,
         kind: "Extincteur Poudre ABC",
         status: "Dégagement central (Sanitaires / Classe 05)",
         instruction:
@@ -69,7 +69,7 @@ const builtInPlans: Record<string, { image: string; markers: Marker[] }> = {
       {
         id: "td-rdc-co2",
         x: 71,
-        y: 48,
+        y: 48.5,
         kind: "Extincteur CO₂",
         status: "Couloir Est (Classes 01 & 04)",
         instruction:
@@ -78,7 +78,7 @@ const builtInPlans: Record<string, { image: string; markers: Marker[] }> = {
       {
         id: "td-rdc-congestion",
         x: 55,
-        y: 48,
+        y: 48.5,
         kind: "Zone de congestion",
         status: "Dégagement central",
         instruction:
@@ -87,7 +87,7 @@ const builtInPlans: Record<string, { image: string; markers: Marker[] }> = {
       {
         id: "td-rdc-rassemblement",
         x: 88,
-        y: 81,
+        y: 82,
         kind: "Point de rassemblement",
         status: "Parvis extérieur Est",
         instruction:
@@ -119,7 +119,7 @@ const builtInPlans: Record<string, { image: string; markers: Marker[] }> = {
       {
         id: "td-e1-eau",
         x: 21.5,
-        y: 48,
+        y: 48.5,
         kind: "Extincteur Eau",
         status: "Couloir Ouest (Classes 09 & 12)",
         instruction:
@@ -128,7 +128,7 @@ const builtInPlans: Record<string, { image: string; markers: Marker[] }> = {
       {
         id: "td-e1-abc",
         x: 45,
-        y: 48,
+        y: 48.5,
         kind: "Extincteur Poudre ABC",
         status: "Dégagement central (Sanitaires / Classe 11)",
         instruction:
@@ -137,7 +137,7 @@ const builtInPlans: Record<string, { image: string; markers: Marker[] }> = {
       {
         id: "td-e1-co2",
         x: 71,
-        y: 48,
+        y: 48.5,
         kind: "Extincteur CO₂",
         status: "Couloir Est (Classes 07 & 10)",
         instruction:
@@ -146,7 +146,7 @@ const builtInPlans: Record<string, { image: string; markers: Marker[] }> = {
       {
         id: "td-e1-congestion",
         x: 55,
-        y: 48,
+        y: 48.5,
         kind: "Zone de congestion",
         status: "Dégagement central 1er étage",
         instruction:
@@ -155,6 +155,136 @@ const builtInPlans: Record<string, { image: string; markers: Marker[] }> = {
     ],
   },
 };
+
+function EvacuationFlowOverlay({ floor }: { floor: string }) {
+  const isGround = floor === "Rez-de-chaussée";
+  return (
+    <svg
+      viewBox="0 0 100 100"
+      preserveAspectRatio="none"
+      aria-hidden="true"
+      style={{
+        position: "absolute",
+        inset: 0,
+        width: "100%",
+        height: "100%",
+        pointerEvents: "none",
+      }}
+    >
+      <defs>
+        <marker
+          id="evac-arrow-green"
+          viewBox="0 0 10 10"
+          refX="7"
+          refY="5"
+          markerWidth="3.2"
+          markerHeight="3.2"
+          orient="auto-start-reverse"
+        >
+          <path d="M 0 1.5 L 9 5 L 0 8.5 z" fill="#15803d" />
+        </marker>
+      </defs>
+
+      {/* Flux depuis les salles Nord (Classes 06/12, 05/11, 04/10) vers le dégagement */}
+      <path
+        d="M 21 36 L 29 36 L 29 48.5 L 13 48.5"
+        fill="none"
+        stroke="#15803d"
+        strokeWidth="0.55"
+        strokeDasharray="1.4 0.9"
+        markerEnd="url(#evac-arrow-green)"
+      />
+      <path
+        d="M 52 36 L 60 36 L 60 48.5 L 85 48.5"
+        fill="none"
+        stroke="#15803d"
+        strokeWidth="0.55"
+        strokeDasharray="1.4 0.9"
+        markerEnd="url(#evac-arrow-green)"
+      />
+      <path
+        d="M 73 36 L 81 36 L 81 48.5 L 86 48.5"
+        fill="none"
+        stroke="#15803d"
+        strokeWidth="0.55"
+        strokeDasharray="1.4 0.9"
+      />
+
+      {/* Flux depuis le Bureau et les salles Sud (Classes 03/09, 02/08, 01/07) */}
+      <path
+        d="M 18 60 L 20 60 L 20 48.5 L 13 48.5"
+        fill="none"
+        stroke="#15803d"
+        strokeWidth="0.55"
+        strokeDasharray="1.4 0.9"
+      />
+      <path
+        d="M 33 60 L 27 60 L 27 48.5 L 13 48.5"
+        fill="none"
+        stroke="#15803d"
+        strokeWidth="0.55"
+        strokeDasharray="1.4 0.9"
+      />
+      <path
+        d="M 52 60 L 48 60 L 48 48.5 L 85 48.5"
+        fill="none"
+        stroke="#15803d"
+        strokeWidth="0.55"
+        strokeDasharray="1.4 0.9"
+      />
+      <path
+        d="M 73 60 L 68 60 L 68 48.5 L 85 48.5"
+        fill="none"
+        stroke="#15803d"
+        strokeWidth="0.55"
+        strokeDasharray="1.4 0.9"
+      />
+
+      {isGround ? (
+        <>
+          {/* Sortie Ouest vers extérieur */}
+          <path
+            d="M 10.5 48.5 L 10.5 64"
+            fill="none"
+            stroke="#15803d"
+            strokeWidth="0.6"
+            strokeDasharray="1.4 0.9"
+            markerEnd="url(#evac-arrow-green)"
+          />
+          {/* Sortie Est vers point de rassemblement vert */}
+          <path
+            d="M 87.5 48.5 L 87.5 76"
+            fill="none"
+            stroke="#15803d"
+            strokeWidth="0.6"
+            strokeDasharray="1.4 0.9"
+            markerEnd="url(#evac-arrow-green)"
+          />
+        </>
+      ) : (
+        <>
+          {/* Montée/descente vers escaliers d'évacuation Ouest et Est */}
+          <path
+            d="M 9.5 48.5 L 9.5 40"
+            fill="none"
+            stroke="#15803d"
+            strokeWidth="0.6"
+            strokeDasharray="1.4 0.9"
+            markerEnd="url(#evac-arrow-green)"
+          />
+          <path
+            d="M 87.5 48.5 L 87.5 40"
+            fill="none"
+            stroke="#15803d"
+            strokeWidth="0.6"
+            strokeDasharray="1.4 0.9"
+            markerEnd="url(#evac-arrow-green)"
+          />
+        </>
+      )}
+    </svg>
+  );
+}
 
 export function markerIcon(kind: string) {
   return kind.includes("Issue")
@@ -214,6 +344,7 @@ const plansCopy: Record<
     footerImported: string;
     footerDemo: string;
     legendTitle: string;
+    evacFlowLabel: string;
     legendNote: string;
     closeBtn: string;
     editBtn: string;
@@ -251,6 +382,7 @@ const plansCopy: Record<
     footerImported: "Plan de masse intégré — cliquez sur chaque symbole pour voir la consigne.",
     footerDemo: "Schéma fictif. Ne pas utiliser pour une évacuation réelle.",
     legendTitle: "Légende du plan",
+    evacFlowLabel: "Flux d’évacuation",
     legendNote:
       "En situation réelle, suivez le balisage sur place et les consignes des responsables d’évacuation. Cliquez sur un symbole du plan pour afficher son détail.",
     closeBtn: "Fermer",
@@ -289,6 +421,7 @@ const plansCopy: Record<
     footerImported: "Building floor plan loaded — click any symbol for safety instructions.",
     footerDemo: "Sample diagram. Do not use for a real evacuation.",
     legendTitle: "Plan Legend",
+    evacFlowLabel: "Evacuation flow",
     legendNote:
       "In a real emergency, follow on-site signage and evacuation wardens' instructions. Click any symbol on the plan to view details.",
     closeBtn: "Close",
@@ -310,7 +443,6 @@ const plansCopy: Record<
       "Extincteur Poudre ABC": "ABC Powder Extinguisher",
       "Extincteur Eau": "Water Extinguisher",
       "Point de rassemblement": "Assembly point",
-      "Douche de sécurité": "Safety shower",
       "Zone de congestion": "Congestion zone",
     },
   },
@@ -335,6 +467,7 @@ const plansCopy: Record<
     footerImported: "مخطط المبنى مدمج — انقر على أي رمز لعرض تعليمات السلامة.",
     footerDemo: "مخطط توضيحي. لا يُستخدم للإخلاء الفعلي.",
     legendTitle: "مفتاح المخطط",
+    evacFlowLabel: "مسار الإخلاء",
     legendNote:
       "في الحالات الحقيقية، اتبع لافتات التوجيه في الموقع وتعليمات مسؤولي الإخلاء. انقر على أي رمز في المخطط لعرض التفاصيل.",
     closeBtn: "إغلاق",
@@ -356,7 +489,6 @@ const plansCopy: Record<
       "Extincteur Poudre ABC": "مطفأة البودرة الجافة ABC",
       "Extincteur Eau": "مطفأة الماء",
       "Point de rassemblement": "نقطة التجمع",
-      "Douche de sécurité": "دش سلامة",
       "Zone de congestion": "منطقة ازدحام",
     },
   },
@@ -376,12 +508,19 @@ export function Plans() {
 
   const storedPlan = data.plans[key];
   const builtIn = builtInPlans[key];
-  const plan =
+  const rawPlan =
     storedPlan && storedPlan.image
       ? storedPlan
       : builtIn
         ? builtIn
         : (storedPlan ?? { image: "", markers: defaultMarkers });
+
+  const plan = {
+    ...rawPlan,
+    markers: rawPlan.markers.filter((m) => m.kind !== "Douche de sécurité"),
+  };
+
+  const visibleLegendKinds = markerKinds.filter((k) => k !== "Douche de sécurité");
 
   const [selected, setSelected] = useState<Marker | null>(null);
   const [placing, setPlacing] = useState(false);
@@ -426,7 +565,7 @@ export function Plans() {
     e.preventDefault();
     if (!draft || !admin) return;
     const f = new FormData(e.currentTarget);
-    const kind = markerKinds.find((k) => k === f.get("kind")) ?? markerKinds[0];
+    const kind = visibleLegendKinds.find((k) => k === f.get("kind")) ?? visibleLegendKinds[0];
     const next = {
       ...draft,
       kind,
@@ -586,11 +725,16 @@ export function Plans() {
                       }}
                     >
                       {plan.image ? (
-                        <img
-                          src={plan.image}
-                          alt={`${building} — ${displayedFloor}`}
-                          style={{ width: "100%", height: "auto", display: "block" }}
-                        />
+                        <>
+                          <img
+                            src={plan.image}
+                            alt={`${building} — ${displayedFloor}`}
+                            style={{ width: "100%", height: "auto", display: "block" }}
+                          />
+                          {building === "Bloc Pédagogique" && (
+                            <EvacuationFlowOverlay floor={floor} />
+                          )}
+                        </>
                       ) : (
                         <FloorPlan building={building} floor={floor} />
                       )}
@@ -598,6 +742,7 @@ export function Plans() {
                         {plan.markers.map((m) => {
                           const Icon = markerIcon(m.kind);
                           const label = translateKind(m.kind);
+                          const isAssembly = m.kind.includes("rassemblement");
                           return (
                             <Button
                               key={m.id}
@@ -605,7 +750,17 @@ export function Plans() {
                               variant="ghost"
                               aria-label={label}
                               title={label}
-                              style={{ left: `${m.x}%`, top: `${m.y}%` }}
+                              style={
+                                isAssembly
+                                  ? {
+                                      left: `${m.x}%`,
+                                      top: `${m.y}%`,
+                                      backgroundColor: "#15803d",
+                                      color: "#ffffff",
+                                      borderColor: "#15803d",
+                                    }
+                                  : { left: `${m.x}%`, top: `${m.y}%` }
+                              }
                               onClick={(e) => {
                                 e.stopPropagation();
                                 if (!placing) openMarker(m.id);
@@ -630,17 +785,41 @@ export function Plans() {
         <aside>
           <div className="legend">
             <h3>{copy.legendTitle}</h3>
-            {markerKinds.map((k) => {
+            {visibleLegendKinds.map((k) => {
               const Icon = markerIcon(k);
+              const isAssembly = k.includes("rassemblement");
               return (
                 <div className="legend-row" key={k}>
-                  <span className={`module-icon tone-${markerTone(k)}`}>
+                  <span
+                    className={`module-icon tone-${markerTone(k)}`}
+                    style={
+                      isAssembly
+                        ? { backgroundColor: "#dcfce7", color: "#15803d" }
+                        : undefined
+                    }
+                  >
                     <Icon size={13} />
                   </span>
                   {translateKind(k)}
                 </div>
               );
             })}
+            <div className="legend-row">
+              <span
+                className="module-icon"
+                style={{ backgroundColor: "#dcfce7", color: "#15803d" }}
+              >
+                <svg width="16" height="10" viewBox="0 0 16 10" fill="none">
+                  <path
+                    d="M1 5H13M13 5L10 2M13 5L10 8"
+                    stroke="#15803d"
+                    strokeWidth="1.8"
+                    strokeDasharray="2.5 1.5"
+                  />
+                </svg>
+              </span>
+              {copy.evacFlowLabel}
+            </div>
             <p className="legend-note">{copy.legendNote}</p>
           </div>
         </aside>
@@ -707,7 +886,7 @@ export function Plans() {
             <label>
               {copy.fieldType}
               <select name="kind" defaultValue={draft.kind}>
-                {markerKinds.map((k) => (
+                {visibleLegendKinds.map((k) => (
                   <option key={k} value={k}>
                     {translateKind(k)}
                   </option>
