@@ -1,7 +1,6 @@
 import { useState, type ReactNode } from "react";
 import { Link, useRouterState } from "@tanstack/react-router";
 import {
-  ShieldCheck,
   LayoutDashboard,
   Map,
   FlaskConical,
@@ -25,6 +24,7 @@ import { useQhse } from "./store";
 import { Admin } from "./admin";
 import { Chatbot } from "./chatbot";
 import { Modal } from "./common";
+
 export const navItems = [
   { to: "/" as const, label: "Accueil", icon: LayoutDashboard },
   { to: "/plans" as const, label: "Plans d’évacuation", icon: Map },
@@ -33,6 +33,7 @@ export const navItems = [
   { to: "/signalements" as const, label: "Signalements", icon: ClipboardList },
   { to: "/qr-codes" as const, label: "Générateur de QR codes", icon: QrCode },
 ];
+
 export function EmergencyContacts({ compact = false }: { compact?: boolean }) {
   const { data } = useQhse();
   return (
@@ -77,6 +78,7 @@ export function EmergencyContacts({ compact = false }: { compact?: boolean }) {
     </div>
   );
 }
+
 export function AppShell({ children }: { children: ReactNode }) {
   const path = useRouterState({ select: (s) => s.location.pathname });
   const { data, admin, setAdmin, notice, setNotice } = useQhse();
@@ -85,13 +87,18 @@ export function AppShell({ children }: { children: ReactNode }) {
   const [alerts, setAlerts] = useState(false);
   const current = navItems.find((i) => i.to === path);
   const pending = data.reports.filter((r) => r.status !== "Résolu").length;
+
   return (
     <div className="app-shell">
       <div className={`sidebar-backdrop ${menu ? "visible" : ""}`} onClick={() => setMenu(false)} />
       <aside className={`sidebar ${menu ? "sidebar-open" : ""}`}>
         <Link to="/" className="brand" onClick={() => setMenu(false)}>
           <div className="brand-symbol">
-            <ShieldCheck size={27} />
+            <img
+              src="/logo-enpa.png.jpg"
+              alt="Logo ENPA"
+              className="h-full w-full object-contain"
+            />
           </div>
           <span>
             Smart QHSE<small>ENPA · CAMPUS SÉCURISÉ</small>
@@ -123,7 +130,7 @@ export function AppShell({ children }: { children: ReactNode }) {
             <p>Un campus plus sûr commence par chacun de nous.</p>
             <div className="campus-tag">
               <span />
-              École Nationale Polytechnique
+              École Nationale Polytechnique d’Alger
             </div>
           </div>
           <Button
@@ -159,14 +166,14 @@ export function AppShell({ children }: { children: ReactNode }) {
             >
               <Menu />
             </Button>
-            <span>Plateforme QHSE</span>
+            <span>Plateforme QHSE – ENPA</span>
             <ChevronRight size={14} />
             <strong>{current?.label ?? "Accueil"}</strong>
           </div>
           <div className="topbar-right">
             <span className="campus-status">
               <span />
-              Espace campus
+              Campus ENPA
             </span>
             <Button
               variant="ghost"
@@ -178,7 +185,7 @@ export function AppShell({ children }: { children: ReactNode }) {
               <Bell />
               {pending > 0 && <i />}
             </Button>
-            <div className="user-avatar" title="Espace étudiant ENPA">
+            <div className="user-avatar" title="Espace ENPA">
               EN
             </div>
           </div>
@@ -206,7 +213,7 @@ export function AppShell({ children }: { children: ReactNode }) {
         <footer className="main-footer">
           <span>Smart QHSE – ENPA</span>
           <span>Prévenir. Protéger. Agir.</span>
-          <span>Données de démonstration · à valider par l’ENPA</span>
+          <span>École Nationale Polytechnique d’Alger · QHSE-GRI</span>
         </footer>
       </div>
       <Admin open={adminOpen} onClose={() => setAdminOpen(false)} />
