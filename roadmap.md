@@ -9,7 +9,7 @@
 - [x] Administration, stockage local et import/export
 - [x] Vérification des parcours
 - [x] Intégrations d’agents : outils de consultation dans les pages
-- [ ] Serveur MCP public : en attente du consentement explicite d’exposition
+- [x] Serveur MCP public (fiches et consignes de démonstration)
 
 ## Éléments à fournir ultérieurement
 - Numéros officiels de l’infirmerie et de la sécurité : non encore disponibles.

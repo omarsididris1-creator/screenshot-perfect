@@ -35,3 +35,4 @@ use the editor.
 - Give each module a distinct TanStack content route and preserve QR deep links through validated search parameters; scanning must open the intended view.
 - Use a deterministic local documentary assistant by default and allow only HTTPS Chatbase/Botpress embeds; never persist provider API keys in browser storage.
 - Mark sample floor plans and chemical summaries as nonofficial; real emergency instructions require site validation and supplier SDS.
+- Public MCP server exposes only built-in demo data (chemicals, default markers); never browser-local reports or settings, because the user consented only to public demo data.
