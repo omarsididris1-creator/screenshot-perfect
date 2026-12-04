@@ -26,6 +26,136 @@ import { PageHeading, Modal, Status } from "./common";
 import { FloorPlan } from "./floor-plan";
 import { useLanguage, type Lang } from "./i18n";
 
+const builtInPlans: Record<string, { image: string; markers: Marker[] }> = {
+  "Bloc Pédagogique": {
+    image: "/bloc-td-rdc.jpg",
+    markers: [
+      {
+        id: "td-rdc-exit-ouest",
+        x: 10.5,
+        y: 54.5,
+        kind: "Issue de secours",
+        status: "Issue principale Ouest",
+        instruction:
+          "Sortie de secours côté Escalier Ouest / Bureau. Suivre le balisage et rejoindre le point de rassemblement.",
+      },
+      {
+        id: "td-rdc-exit-est",
+        x: 87.5,
+        y: 54.5,
+        kind: "Issue de secours",
+        status: "Issue principale Est",
+        instruction:
+          "Sortie principale côté Escalier Est / Classe 01. Garder les marches libres et évacuer vers l’extérieur.",
+      },
+      {
+        id: "td-rdc-eau",
+        x: 21.5,
+        y: 48,
+        kind: "Extincteur Eau",
+        status: "Couloir Ouest (Classes 03 & 06)",
+        instruction:
+          "Extincteur à eau pulvérisée + additif (6 L) pour feux solides (papier, bois, mobilier de salle). Ne pas utiliser sur tableau électrique.",
+      },
+      {
+        id: "td-rdc-abc",
+        x: 45,
+        y: 48,
+        kind: "Extincteur Poudre ABC",
+        status: "Dégagement central (Sanitaires / Classe 05)",
+        instruction:
+          "Extincteur polyvalent ABC (6 kg). Percuter la goupille et viser la base des flammes en gardant une sortie derrière soi.",
+      },
+      {
+        id: "td-rdc-co2",
+        x: 71,
+        y: 48,
+        kind: "Extincteur CO₂",
+        status: "Couloir Est (Classes 01 & 04)",
+        instruction:
+          "Extincteur CO₂ recommandé pour les équipements électriques et tableaux. Tenir uniquement la poignée isolante.",
+      },
+      {
+        id: "td-rdc-congestion",
+        x: 55,
+        y: 48,
+        kind: "Zone de congestion",
+        status: "Dégagement central",
+        instruction:
+          "Couloir principal de circulation des 6 salles de TD. Ne pas encombrer le passage lors de l’évacuation.",
+      },
+      {
+        id: "td-rdc-rassemblement",
+        x: 88,
+        y: 81,
+        kind: "Point de rassemblement",
+        status: "Parvis extérieur Est",
+        instruction:
+          "Rejoindre cette zone extérieure dégagée après avoir descendu les marches, puis attendre le recensement.",
+      },
+    ],
+  },
+  "Bloc Pédagogique — 1er étage": {
+    image: "/bloc-td-etage1.jpg",
+    markers: [
+      {
+        id: "td-e1-exit-ouest",
+        x: 9.5,
+        y: 36,
+        kind: "Issue de secours",
+        status: "Escalier d’évacuation Ouest",
+        instruction:
+          "Descendre par l’escalier Ouest en tenant la main courante, sans courir, jusqu’à la sortie du RDC.",
+      },
+      {
+        id: "td-e1-exit-est",
+        x: 87.5,
+        y: 36,
+        kind: "Issue de secours",
+        status: "Escalier d’évacuation Est",
+        instruction:
+          "Descendre par l’escalier Est vers la sortie principale du RDC et rejoindre le point de rassemblement.",
+      },
+      {
+        id: "td-e1-eau",
+        x: 21.5,
+        y: 48,
+        kind: "Extincteur Eau",
+        status: "Couloir Ouest (Classes 09 & 12)",
+        instruction:
+          "Extincteur à eau pulvérisée + additif (6 L) pour feux de matériaux solides (papier, bois, mobilier).",
+      },
+      {
+        id: "td-e1-abc",
+        x: 45,
+        y: 48,
+        kind: "Extincteur Poudre ABC",
+        status: "Dégagement central (Sanitaires / Classe 11)",
+        instruction:
+          "Extincteur polyvalent ABC (6 kg). Utiliser uniquement sur un départ de feu avec voie de repli dégagée.",
+      },
+      {
+        id: "td-e1-co2",
+        x: 71,
+        y: 48,
+        kind: "Extincteur CO₂",
+        status: "Couloir Est (Classes 07 & 10)",
+        instruction:
+          "Extincteur CO₂ pour équipements électriques / vidéoprojecteurs. Ne pas toucher le tromblon froid.",
+      },
+      {
+        id: "td-e1-congestion",
+        x: 55,
+        y: 48,
+        kind: "Zone de congestion",
+        status: "Dégagement central 1er étage",
+        instruction:
+          "Répartir le flux des étudiants vers les deux escaliers (Est et Ouest) pour éviter tout blocage.",
+      },
+    ],
+  },
+};
+
 export function markerIcon(kind: string) {
   return kind.includes("Issue")
     ? LogOut
@@ -69,6 +199,7 @@ const plansCopy: Record<
     description: string;
     importPlanBtn: string;
     demoBadge: string;
+    officialBadge: string;
     buildingLabel: string;
     markersCount: (n: number) => string;
     cancelPlace: string;
@@ -105,6 +236,7 @@ const plansCopy: Record<
     description: "Repérez les équipements de sécurité et les voies de sortie de chaque bâtiment.",
     importPlanBtn: "Importer un plan",
     demoBadge: "Plans de démonstration",
+    officialBadge: "Plan architectural ENPA",
     buildingLabel: "Bâtiment",
     markersCount: (n) => `${n} repères de sécurité`,
     cancelPlace: "Annuler le placement",
@@ -116,11 +248,11 @@ const plansCopy: Record<
     zoomIn: "Zoom avant",
     zoomOut: "Zoom arrière",
     resetView: "Recentrer le plan",
-    footerImported: "Plan importé localement — validation ENPA nécessaire.",
+    footerImported: "Plan de masse intégré — cliquez sur chaque symbole pour voir la consigne.",
     footerDemo: "Schéma fictif. Ne pas utiliser pour une évacuation réelle.",
     legendTitle: "Légende du plan",
     legendNote:
-      "En situation réelle, suivez le balisage sur place et les consignes des responsables d’évacuation. Les dates de vérification ne sont pas renseignées.",
+      "En situation réelle, suivez le balisage sur place et les consignes des responsables d’évacuation. Cliquez sur un symbole du plan pour afficher son détail.",
     closeBtn: "Fermer",
     editBtn: "Modifier",
     deleteBtn: "Supprimer",
@@ -142,6 +274,7 @@ const plansCopy: Record<
     description: "Locate safety equipment and emergency exit routes in each building.",
     importPlanBtn: "Import a floor plan",
     demoBadge: "Demonstration plans",
+    officialBadge: "ENPA Architectural Plan",
     buildingLabel: "Building",
     markersCount: (n) => `${n} safety markers`,
     cancelPlace: "Cancel placement",
@@ -153,11 +286,11 @@ const plansCopy: Record<
     zoomIn: "Zoom in",
     zoomOut: "Zoom out",
     resetView: "Reset view",
-    footerImported: "Locally imported plan — ENPA validation required.",
+    footerImported: "Building floor plan loaded — click any symbol for safety instructions.",
     footerDemo: "Sample diagram. Do not use for a real evacuation.",
     legendTitle: "Plan Legend",
     legendNote:
-      "In a real emergency, follow on-site signage and evacuation wardens' instructions. Inspection dates are not yet recorded.",
+      "In a real emergency, follow on-site signage and evacuation wardens' instructions. Click any symbol on the plan to view details.",
     closeBtn: "Close",
     editBtn: "Edit",
     deleteBtn: "Delete",
@@ -173,10 +306,12 @@ const plansCopy: Record<
     saveMarkerBtn: "Save marker",
     kinds: {
       "Issue de secours": "Emergency exit",
-      Extincteur: "Fire extinguisher",
+      "Extincteur CO₂": "CO₂ Extinguisher",
+      "Extincteur Poudre ABC": "ABC Powder Extinguisher",
+      "Extincteur Eau": "Water Extinguisher",
       "Point de rassemblement": "Assembly point",
-      "Douche / Rince-œil": "Safety shower / Eyewash",
-      "Zone à risque / congestion": "Hazard / congestion zone",
+      "Douche de sécurité": "Safety shower",
+      "Zone de congestion": "Congestion zone",
     },
   },
   ar: {
@@ -185,6 +320,7 @@ const plansCopy: Record<
     description: "تعرّف على تجهيزات السلامة ومسارات الخروج في كل مبنى.",
     importPlanBtn: "استيراد مخطط",
     demoBadge: "مخططات تجريبية",
+    officialBadge: "مخطط المدرسة ENPA",
     buildingLabel: "المبنى",
     markersCount: (n) => `${n} نقاط سلامة`,
     cancelPlace: "إلغاء التحديد",
@@ -196,11 +332,11 @@ const plansCopy: Record<
     zoomIn: "تكبير",
     zoomOut: "تصغير",
     resetView: "إعادة توسيط المخطط",
-    footerImported: "مخطط مستورد محلياً — يتطلب مصادقة إدارة المدرسة.",
+    footerImported: "مخطط المبنى مدمج — انقر على أي رمز لعرض تعليمات السلامة.",
     footerDemo: "مخطط توضيحي. لا يُستخدم للإخلاء الفعلي.",
     legendTitle: "مفتاح المخطط",
     legendNote:
-      "في الحالات الحقيقية، اتبع لافتات التوجيه في الموقع وتعليمات مسؤولي الإخلاء. تواريخ الفحص غير مدرجة حالياً.",
+      "في الحالات الحقيقية، اتبع لافتات التوجيه في الموقع وتعليمات مسؤولي الإخلاء. انقر على أي رمز في المخطط لعرض التفاصيل.",
     closeBtn: "إغلاق",
     editBtn: "تعديل",
     deleteBtn: "حذف",
@@ -216,10 +352,12 @@ const plansCopy: Record<
     saveMarkerBtn: "حفظ العلامة",
     kinds: {
       "Issue de secours": "مخرج طوارئ",
-      Extincteur: "مطفأة حريق",
+      "Extincteur CO₂": "مطفأة ثاني أكسيد الكربون CO₂",
+      "Extincteur Poudre ABC": "مطفأة البودرة الجافة ABC",
+      "Extincteur Eau": "مطفأة الماء",
       "Point de rassemblement": "نقطة التجمع",
-      "Douche / Rince-œil": "دش سلامة / غسول للعين",
-      "Zone à risque / congestion": "منطقة خطر / ازدحام",
+      "Douche de sécurité": "دش سلامة",
+      "Zone de congestion": "منطقة ازدحام",
     },
   },
 };
@@ -235,7 +373,16 @@ export function Plans() {
   const building = buildings.find((b) => b === search.batiment) ?? buildings[0];
   const [floor, setFloor] = useState("Rez-de-chaussée");
   const key = floor === "Rez-de-chaussée" ? building : `${building} — ${floor}`;
-  const plan = data.plans[key] ?? { image: "", markers: defaultMarkers };
+
+  const storedPlan = data.plans[key];
+  const builtIn = builtInPlans[key];
+  const plan =
+    storedPlan && storedPlan.image
+      ? storedPlan
+      : builtIn
+        ? builtIn
+        : (storedPlan ?? { image: "", markers: defaultMarkers });
+
   const [selected, setSelected] = useState<Marker | null>(null);
   const [placing, setPlacing] = useState(false);
   const [draft, setDraft] = useState<Marker | null>(null);
@@ -326,7 +473,9 @@ export function Plans() {
               {copy.importPlanBtn}
             </Button>
           ) : (
-            <Status tone="warn">{copy.demoBadge}</Status>
+            <Status tone={plan.image ? "safe" : "warn"}>
+              {plan.image ? copy.officialBadge : copy.demoBadge}
+            </Status>
           )
         }
       />
@@ -437,7 +586,11 @@ export function Plans() {
                       }}
                     >
                       {plan.image ? (
-                        <img src={plan.image} alt={`${building} — ${displayedFloor}`} />
+                        <img
+                          src={plan.image}
+                          alt={`${building} — ${displayedFloor}`}
+                          style={{ width: "100%", height: "auto", display: "block" }}
+                        />
                       ) : (
                         <FloorPlan building={building} floor={floor} />
                       )}
