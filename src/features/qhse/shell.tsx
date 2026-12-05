@@ -226,8 +226,6 @@ export function AppShell({ children }: { children: ReactNode }) {
               <Bell />
               {pending > 0 && <i />}
             </Button>
-            <div className="user-avatar" title="Espace ENPA">
-              EN
             </div>
           </div>
         </header>
