@@ -19,6 +19,11 @@ import {
   X,
   ChevronDown,
   ChevronUp,
+  Printer,
+  FileDown,
+  ArrowLeftRight,
+  ShieldAlert,
+  CheckCircle2,
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { useQhse } from "./store";
@@ -272,7 +277,7 @@ function HazardGuideSection({
 }) {
   const { lang } = useLanguage();
   const copy = guideCopy[lang];
-  const [open, setOpen] = useState(true);
+  const [open, setOpen] = useState(false);
   const keys = Object.keys(copy.items) as HazardKey[];
 
   return (
@@ -281,8 +286,8 @@ function HazardGuideSection({
         background: "var(--card)",
         border: "1px solid var(--border)",
         borderRadius: "8px",
-        padding: "16px 18px",
-        marginBottom: "22px",
+        padding: "14px 18px",
+        marginBottom: "14px",
       }}
     >
       <button
@@ -363,6 +368,752 @@ function HazardGuideSection({
   );
 }
 
+/* ============================================================================
+   MATRICE D'INCOMPATIBILITÉ CHIMIQUE RAPIDE
+   ============================================================================ */
+
+type CompatibilityLevel = "danger" | "caution" | "safe" | "same";
+
+interface CompatibilityVerdict {
+  level: CompatibilityLevel;
+  title: string;
+  detail: string;
+  action: string;
+}
+
+const matrixCopy: Record<
+  Lang,
+  {
+    toggleTitle: string;
+    toggleSub: string;
+    productALabel: string;
+    productBLabel: string;
+    selectPlaceholder: string;
+    presetsLabel: string;
+    presetAcidBase: string;
+    presetOxidizerSolvent: string;
+    sameTitle: string;
+    sameDetail: string;
+    sameAction: string;
+    dangerAcidBaseTitle: string;
+    dangerAcidBaseDetail: string;
+    dangerAcidBaseAction: string;
+    dangerOxFlamTitle: string;
+    dangerOxFlamDetail: string;
+    dangerOxFlamAction: string;
+    dangerAcidToxTitle: string;
+    dangerAcidToxDetail: string;
+    dangerAcidToxAction: string;
+    dangerOxCorrTitle: string;
+    dangerOxCorrDetail: string;
+    dangerOxCorrAction: string;
+    dangerTextTitle: string;
+    dangerTextDetail: string;
+    dangerTextAction: string;
+    cautionFlamTitle: string;
+    cautionFlamDetail: string;
+    cautionFlamAction: string;
+    safeTitle: string;
+    safeDetail: string;
+    safeAction: string;
+    notesTitle: string;
+  }
+> = {
+  fr: {
+    toggleTitle: "Matrice d’incompatibilité rapide (Stockage & Manipulation)",
+    toggleSub: "Sélectionnez 2 produits pour vérifier immédiatement le risque de réaction dangereuse",
+    productALabel: "Produit A",
+    productBLabel: "Produit B",
+    selectPlaceholder: "Choisir un produit…",
+    presetsLabel: "Tests rapides :",
+    presetAcidBase: "Acide + Base",
+    presetOxidizerSolvent: "Comburant + Solvant",
+    sameTitle: "Même produit sélectionné",
+    sameDetail: "Vous avez sélectionné deux fois la même substance chimique.",
+    sameAction: "Choisissez un second produit différent pour évaluer leur compatibilité.",
+    dangerAcidBaseTitle: "INCOMPATIBLE — Réaction acido-basique violente et exothermique",
+    dangerAcidBaseDetail:
+      "Le mélange d’un acide fort et d’une base forte libère une chaleur intense provoquant ébullition soudaine, projections corrosives et dégagement de vapeurs toxiques.",
+    dangerAcidBaseAction:
+      "Stockage strictement séparé (bacs de rétention distincts). Ne jamais mélanger sans protocole dilué sous hotte.",
+    dangerOxFlamTitle: "DANGER CRITIQUE — Risque d’incendie spontané ou d’explosion",
+    dangerOxFlamDetail:
+      "Un agent comburant (oxydant) au contact d’un solvant ou liquide inflammable peut déclencher une inflammation spontanée ou une explosion violente.",
+    dangerOxFlamAction:
+      "Séparation physique obligatoire : armoire ventilée anti-feu pour inflammables, armoire dédiée pour comburants.",
+    dangerAcidToxTitle: "DANGER CRITIQUE — Dégagement possible de gaz toxiques ou mortels",
+    dangerAcidToxDetail:
+      "Le contact entre un acide corrosif et cette substance toxique/réactive peut libérer instantanément des gaz mortels ou irritants (chlore, vapeurs acides).",
+    dangerAcidToxAction:
+      "Interdiction absolue de stockage conjoint ou de mélange dans le même évier/bidon de déchets.",
+    dangerOxCorrTitle: "INCOMPATIBLE — Décomposition violente et vapeurs corrosives",
+    dangerOxCorrDetail:
+      "La mise en contact d’un comburant et d’un produit corrosif entraîne une instabilité chimique avec dégagement de chaleur et de vapeurs dangereuses.",
+    dangerOxCorrAction:
+      "Isoler dans des compartiments séparés avec rétention indépendante.",
+    dangerTextTitle: "INCOMPATIBLE — Alerte croisée sur les fiches de sécurité",
+    dangerTextDetail:
+      "Les restrictions de stockage de l’un de ces produits mentionnent explicitement la famille chimique ou la formule de l’autre.",
+    dangerTextAction:
+      "Ne pas stocker côte à côte ; vérifier les rubriques 7 et 10 des FDS fournisseurs avant toute manipulation.",
+    cautionFlamTitle: "PRÉCAUTION — Deux produits inflammables",
+    cautionFlamDetail:
+      "Les deux substances présentent un risque d’inflammation élevé et génèrent des vapeurs combustibles.",
+    cautionFlamAction:
+      "Stockage conjoint autorisé uniquement en armoire ventilée anti-feu (coupe-feu 90 min), loin de toute étincelle.",
+    safeTitle: "COMPATIBLE (Sous réserve de vérification des FDS)",
+    safeDetail:
+      "Aucune incompatibilité majeure SGH détectée entre ces deux familles chimiques selon les données enregistrées.",
+    safeAction:
+      "Maintenir les flacons fermés, étiquetés et consulter les FDS en cas de changement de concentration.",
+    notesTitle: "Rappel des incompatibilités enregistrées :",
+  },
+  en: {
+    toggleTitle: "Quick Chemical Incompatibility Matrix (Storage & Handling)",
+    toggleSub: "Select 2 chemicals to immediately check for hazardous reaction risks",
+    productALabel: "Chemical A",
+    productBLabel: "Chemical B",
+    selectPlaceholder: "Select a chemical…",
+    presetsLabel: "Quick presets:",
+    presetAcidBase: "Acid + Base",
+    presetOxidizerSolvent: "Oxidizer + Solvent",
+    sameTitle: "Same chemical selected",
+    sameDetail: "You selected the exact same substance twice.",
+    sameAction: "Select a different second chemical to check compatibility.",
+    dangerAcidBaseTitle: "INCOMPATIBLE — Violent exothermic acid-base reaction",
+    dangerAcidBaseDetail:
+      "Mixing a strong acid and a strong base releases intense heat causing sudden boiling, corrosive splashes, and hazardous fumes.",
+    dangerAcidBaseAction:
+      "Store in strictly separate secondary containment trays. Never mix undiluted outside a fume hood.",
+    dangerOxFlamTitle: "CRITICAL HAZARD — Spontaneous fire or explosion risk",
+    dangerOxFlamDetail:
+      "An oxidizer in contact with a flammable solvent can trigger spontaneous ignition or a violent explosion.",
+    dangerOxFlamAction:
+      "Mandatory physical separation: flammable safety cabinet vs. dedicated oxidizer storage.",
+    dangerAcidToxTitle: "CRITICAL HAZARD — Potential release of toxic/lethal gases",
+    dangerAcidToxDetail:
+      "Contact between a corrosive acid and this toxic/reactive product can immediately release lethal or toxic gases.",
+    dangerAcidToxAction:
+      "Strictly prohibit co-storage or mixing in the same sink or chemical waste drum.",
+    dangerOxCorrTitle: "INCOMPATIBLE — Violent decomposition & corrosive vapors",
+    dangerOxCorrDetail:
+      "Combining an oxidizer with a corrosive chemical causes chemical instability, heat, and hazardous vapors.",
+    dangerOxCorrAction:
+      "Isolate in separate compartments with independent containment.",
+    dangerTextTitle: "INCOMPATIBLE — Cross-alert in safety sheets",
+    dangerTextDetail:
+      "The storage restrictions of one chemical explicitly warn against the chemical family or formula of the other.",
+    dangerTextAction:
+      "Do not store side by side; review Sections 7 and 10 of the supplier SDS before handling.",
+    cautionFlamTitle: "CAUTION — Both chemicals are flammable",
+    cautionFlamDetail:
+      "Both substances carry a high fire risk and emit combustible vapors.",
+    cautionFlamAction:
+      "Co-storage allowed only inside a ventilated fire-rated safety cabinet away from ignition sources.",
+    safeTitle: "COMPATIBLE (Subject to SDS verification)",
+    safeDetail:
+      "No major GHS incompatibility detected between these two chemical classes based on stored records.",
+    safeAction:
+      "Keep containers tightly closed, labeled, and check supplier SDS for concentration-specific rules.",
+    notesTitle: "Recorded incompatibility notes:",
+  },
+  ar: {
+    toggleTitle: "مصفوفة عدم التوافق الكيميائي السريعة (التخزين والمناولة)",
+    toggleSub: "اختر مادتين كيميائيتين للتحقق فوراً من خطر حدوث تفاعل خطير",
+    productALabel: "المادة الأولى (أ)",
+    productBLabel: "المادة الثانية (ب)",
+    selectPlaceholder: "اختر مادة كيميائية…",
+    presetsLabel: "اختبارات سريعة:",
+    presetAcidBase: "حمض + قاعدة",
+    presetOxidizerSolvent: "مؤكسد + مذيب",
+    sameTitle: "تم اختيار نفس المادة مرتين",
+    sameDetail: "لقد اخترت نفس المادة الكيميائية في الخانتين.",
+    sameAction: "يرجى اختيار مادة ثانية مختلفة لتقييم التوافق بينهما.",
+    dangerAcidBaseTitle: "غير متوافق — تفاعل حمضي-قاعدي عنيف وناشر للحرارة",
+    dangerAcidBaseDetail:
+      "يؤدي خلط حمض قوي مع قاعدة قوية إلى انبعاث حرارة شديدة تسبب غلياناً مفاجئاً وتطاير رذاذ حارق وأبخرة خطيرة.",
+    dangerAcidBaseAction:
+      "تخزين منفصل تماماً في أحواض احتواء مستقلة. يُمنع الخلط المباشر خارج الساحبة.",
+    dangerOxFlamTitle: "خطر جسيم — احتمال اشتعال تلقائي أو انفجار",
+    dangerOxFlamDetail:
+      "ملامسة مادة مؤكسدة لمذيب أو سائل قابل للاشتعال قد يؤدي إلى اشتعال تلقائي أو انفجار عنيف.",
+    dangerOxFlamAction:
+      "فصل فيزيائي إلزامي: خزانة مقاومة للحريق للمواد القابلة للاشتعال وخزانة مستقلة للمؤكسدات.",
+    dangerAcidToxTitle: "خطر جسيم — انبعاث غازات سامة أو قاتلة",
+    dangerAcidToxDetail:
+      "تفاعل حمض أكّال مع هذه المادة السامة قد يطلق فوراً غازات قاتلة أو خانقة.",
+    dangerAcidToxAction:
+      "يُمنع منعاً باتاً تخزينهما معاً أو سكبهما في نفس المغسلة أو حاوية النفايات.",
+    dangerOxCorrTitle: "غير متوافق — تفكك عنيف وأبخرة أكّالة",
+    dangerOxCorrDetail:
+      "اجتماع مادة مؤكسدة مع مادة أكّالة يسبب عدم استقرار كيميائي وانبعاث حرارة وأبخرة خطيرة.",
+    dangerOxCorrAction:
+      "عزلهما في خزائن منفصلة مع أحواض احتواء مستقلة.",
+    dangerTextTitle: "غير متوافق — تنبيه مسجل في بطاقات السلامة",
+    dangerTextDetail:
+      "تذكر قيود التخزين الخاصة بإحدى المادتين صراحةً العائلة الكيميائية أو صيغة المادة الأخرى.",
+    dangerTextAction:
+      "عدم التخزين جنباً إلى جنب ومراجعة بطاقة السلامة (FDS) قبل أي مناولة.",
+    cautionFlamTitle: "تنبيه — المادتان قابلتان للاشتعال",
+    cautionFlamDetail:
+      "كلتا المادتين سريعتا الاشتعال وتطلقان أبخرة قابلة للالتهاب.",
+    cautionFlamAction:
+      "يُسمح بتخزينهما معاً فقط داخل خزانة أمان مهوّاة ومقاومة للحريق بعيداً عن مصادر الشرر.",
+    safeTitle: "متوافق (مع ضرورة مراجعة بطاقة السلامة FDS)",
+    safeDetail:
+      "لا يوجد تعارض خطير مسجل بين فئتي هاتين المادتين وفق البيانات المتوفرة.",
+    safeAction:
+      "إبقاء العبوات محكمة الإغلاق وملصقة بوضوح ومراجعة بطاقة المورّد.",
+    notesTitle: "تذكير بموانع التخزين المسجلة:",
+  },
+};
+
+function normalizeText(s: string) {
+  return s
+    .toLowerCase()
+    .normalize("NFD")
+    .replace(/[\u0300-\u036f]/g, "");
+}
+
+function isAcid(c: Chemical) {
+  const txt = normalizeText(`${c.name} ${c.formula}`);
+  return (
+    txt.includes("acide") ||
+    txt.includes("acid") ||
+    txt.includes("h2so4") ||
+    txt.includes("hcl") ||
+    txt.includes("hno3") ||
+    txt.includes("ch3cooh")
+  );
+}
+
+function isBase(c: Chemical) {
+  const txt = normalizeText(`${c.name} ${c.formula}`);
+  return (
+    txt.includes("hydroxyde") ||
+    txt.includes("hydroxide") ||
+    txt.includes("soude") ||
+    txt.includes("potasse") ||
+    txt.includes("ammonia") ||
+    txt.includes("base") ||
+    txt.includes("naoh") ||
+    txt.includes("koh") ||
+    txt.includes("nh3") ||
+    txt.includes("nh4oh")
+  );
+}
+
+function evaluateCompatibility(a: Chemical, b: Chemical, lang: Lang): CompatibilityVerdict {
+  const t = matrixCopy[lang];
+  if (a.id === b.id) {
+    return { level: "same", title: t.sameTitle, detail: t.sameDetail, action: t.sameAction };
+  }
+
+  const hazA = new Set(a.hazards);
+  const hazB = new Set(b.hazards);
+
+  // 1. Acide + Base
+  if ((isAcid(a) && isBase(b)) || (isBase(a) && isAcid(b))) {
+    return {
+      level: "danger",
+      title: t.dangerAcidBaseTitle,
+      detail: t.dangerAcidBaseDetail,
+      action: t.dangerAcidBaseAction,
+    };
+  }
+
+  // 2. Comburant (Oxidizer) + Inflammable (Flammable)
+  const aOx = hazA.has("oxidizer") || normalizeText(a.name).includes("permanganate");
+  const bOx = hazB.has("oxidizer") || normalizeText(b.name).includes("permanganate");
+  const aFlam = hazA.has("flame");
+  const bFlam = hazB.has("flame");
+
+  if ((aOx && bFlam) || (bOx && aFlam)) {
+    return {
+      level: "danger",
+      title: t.dangerOxFlamTitle,
+      detail: t.dangerOxFlamDetail,
+      action: t.dangerOxFlamAction,
+    };
+  }
+
+  // 3. Acide / Corrosif + Toxique (ou Javel / Hypochlorite)
+  const aBleach = normalizeText(a.name).includes("javel") || normalizeText(a.formula).includes("naclo");
+  const bBleach = normalizeText(b.name).includes("javel") || normalizeText(b.formula).includes("naclo");
+  if (
+    (isAcid(a) && (hazB.has("toxic") || bBleach)) ||
+    (isAcid(b) && (hazA.has("toxic") || aBleach))
+  ) {
+    return {
+      level: "danger",
+      title: t.dangerAcidToxTitle,
+      detail: t.dangerAcidToxDetail,
+      action: t.dangerAcidToxAction,
+    };
+  }
+
+  // 4. Comburant + Corrosif
+  if ((aOx && hazB.has("corrosive")) || (bOx && hazA.has("corrosive"))) {
+    return {
+      level: "danger",
+      title: t.dangerOxCorrTitle,
+      detail: t.dangerOxCorrDetail,
+      action: t.dangerOxCorrAction,
+    };
+  }
+
+  // 5. Détection textuelle croisée dans les champs incompatibility
+  const incA = normalizeText(a.incompatibility);
+  const incB = normalizeText(b.incompatibility);
+  const tokensA = normalizeText(`${a.name} ${a.formula}`)
+    .split(/\s+/)
+    .filter((w) => w.length >= 3);
+  const tokensB = normalizeText(`${b.name} ${b.formula}`)
+    .split(/\s+/)
+    .filter((w) => w.length >= 3);
+
+  const directMention =
+    tokensB.some((tok) => incA.includes(tok)) ||
+    tokensA.some((tok) => incB.includes(tok)) ||
+    (incA.includes("base") && isBase(b)) ||
+    (incB.includes("base") && isBase(a)) ||
+    (incA.includes("acide") && isAcid(b)) ||
+    (incB.includes("acide") && isAcid(a)) ||
+    ((incA.includes("solvant") || incA.includes("inflammable") || incA.includes("organique")) && bFlam) ||
+    ((incB.includes("solvant") || incB.includes("inflammable") || incB.includes("organique")) && aFlam) ||
+    ((incA.includes("comburant") || incA.includes("oxydant")) && bOx) ||
+    ((incB.includes("comburant") || incB.includes("oxydant")) && aOx);
+
+  if (directMention) {
+    return {
+      level: "danger",
+      title: t.dangerTextTitle,
+      detail: t.dangerTextDetail,
+      action: t.dangerTextAction,
+    };
+  }
+
+  // 6. Deux inflammables
+  if (aFlam && bFlam) {
+    return {
+      level: "caution",
+      title: t.cautionFlamTitle,
+      detail: t.cautionFlamDetail,
+      action: t.cautionFlamAction,
+    };
+  }
+
+  // 7. Compatible
+  return {
+    level: "safe",
+    title: t.safeTitle,
+    detail: t.safeDetail,
+    action: t.safeAction,
+  };
+}
+
+function CompatibilityMatrixSection({ chemicals }: { chemicals: Chemical[] }) {
+  const { lang } = useLanguage();
+  const t = matrixCopy[lang];
+  const [open, setOpen] = useState(true);
+  const [idA, setIdA] = useState<string>(() => chemicals[0]?.id ?? "");
+  const [idB, setIdB] = useState<string>(() => chemicals[1]?.id ?? chemicals[0]?.id ?? "");
+
+  const chemA = chemicals.find((c) => c.id === idA) ?? chemicals[0];
+  const chemB = chemicals.find((c) => c.id === idB) ?? chemicals[1] ?? chemicals[0];
+
+  function applyAcidBasePreset() {
+    const acid = chemicals.find((c) => isAcid(c));
+    const base = chemicals.find((c) => isBase(c));
+    if (acid) setIdA(acid.id);
+    if (base) setIdB(base.id);
+  }
+
+  function applyOxSolventPreset() {
+    const ox = chemicals.find(
+      (c) => c.hazards.includes("oxidizer") || normalizeText(c.name).includes("permanganate"),
+    );
+    const flam = chemicals.find((c) => c.hazards.includes("flame"));
+    if (ox) setIdA(ox.id);
+    if (flam) setIdB(flam.id);
+  }
+
+  const verdict = chemA && chemB ? evaluateCompatibility(chemA, chemB, lang) : null;
+
+  const palette =
+    verdict?.level === "danger"
+      ? { bg: "#fef2f2", border: "#dc2626", text: "#991b1b" }
+      : verdict?.level === "caution"
+        ? { bg: "#fffbeb", border: "#d97706", text: "#92400e" }
+        : verdict?.level === "safe"
+          ? { bg: "#f0fdf4", border: "#15803d", text: "#166534" }
+          : { bg: "var(--background)", border: "var(--border)", text: "var(--foreground)" };
+
+  return (
+    <div
+      style={{
+        background: "var(--card)",
+        border: "1px solid var(--border)",
+        borderRadius: "8px",
+        padding: "14px 18px",
+        marginBottom: "22px",
+      }}
+    >
+      <button
+        type="button"
+        onClick={() => setOpen(!open)}
+        style={{
+          width: "100%",
+          display: "flex",
+          alignItems: "center",
+          justifyContent: "space-between",
+          gap: "12px",
+          background: "transparent",
+          border: 0,
+          padding: 0,
+          cursor: "pointer",
+          textAlign: "start",
+        }}
+      >
+        <div style={{ display: "flex", alignItems: "center", gap: "10px" }}>
+          <div
+            className="module-icon"
+            style={{ background: "#eff6ff", color: "#003399" }}
+          >
+            <ArrowLeftRight size={18} />
+          </div>
+          <div>
+            <strong style={{ fontSize: "14px", display: "block" }}>{t.toggleTitle}</strong>
+            <span style={{ fontSize: "12px", color: "var(--muted-foreground)" }}>
+              {t.toggleSub}
+            </span>
+          </div>
+        </div>
+        {open ? <ChevronUp size={18} /> : <ChevronDown size={18} />}
+      </button>
+
+      {open && chemicals.length >= 2 && (
+        <div style={{ marginTop: "16px" }}>
+          <div
+            style={{
+              display: "flex",
+              flexWrap: "wrap",
+              alignItems: "center",
+              gap: "8px",
+              marginBottom: "12px",
+            }}
+          >
+            <span style={{ fontSize: "12px", fontWeight: 600, color: "var(--muted-foreground)" }}>
+              {t.presetsLabel}
+            </span>
+            <Button type="button" variant="outline" size="sm" onClick={applyAcidBasePreset}>
+              {t.presetAcidBase}
+            </Button>
+            <Button type="button" variant="outline" size="sm" onClick={applyOxSolventPreset}>
+              {t.presetOxidizerSolvent}
+            </Button>
+          </div>
+
+          <div
+            style={{
+              display: "grid",
+              gridTemplateColumns: "repeat(auto-fit, minmax(230px, 1fr))",
+              gap: "12px",
+              marginBottom: "14px",
+            }}
+          >
+            <label style={{ display: "flex", flexDirection: "column", gap: "4px", fontSize: "12px", fontWeight: 700 }}>
+              {t.productALabel}
+              <select
+                aria-label={t.productALabel}
+                value={chemA?.id ?? ""}
+                onChange={(e) => setIdA(e.target.value)}
+                style={{
+                  padding: "8px 10px",
+                  borderRadius: "6px",
+                  border: "1px solid var(--border)",
+                  background: "var(--background)",
+                  fontSize: "13px",
+                  fontWeight: 500,
+                }}
+              >
+                {chemicals.map((c) => (
+                  <option key={c.id} value={c.id}>
+                    {c.name} ({c.formula})
+                  </option>
+                ))}
+              </select>
+            </label>
+
+            <label style={{ display: "flex", flexDirection: "column", gap: "4px", fontSize: "12px", fontWeight: 700 }}>
+              {t.productBLabel}
+              <select
+                aria-label={t.productBLabel}
+                value={chemB?.id ?? ""}
+                onChange={(e) => setIdB(e.target.value)}
+                style={{
+                  padding: "8px 10px",
+                  borderRadius: "6px",
+                  border: "1px solid var(--border)",
+                  background: "var(--background)",
+                  fontSize: "13px",
+                  fontWeight: 500,
+                }}
+              >
+                {chemicals.map((c) => (
+                  <option key={c.id} value={c.id}>
+                    {c.name} ({c.formula})
+                  </option>
+                ))}
+              </select>
+            </label>
+          </div>
+
+          {verdict && chemA && chemB && (
+            <div
+              style={{
+                padding: "14px 16px",
+                borderRadius: "8px",
+                background: palette.bg,
+                border: `1.5px solid ${palette.border}`,
+                color: palette.text,
+              }}
+            >
+              <div style={{ display: "flex", alignItems: "center", gap: "8px", fontWeight: 800, fontSize: "14px", marginBottom: "6px" }}>
+                {verdict.level === "danger" && <ShieldAlert size={20} />}
+                {verdict.level === "caution" && <AlertTriangle size={20} />}
+                {verdict.level === "safe" && <CheckCircle2 size={20} />}
+                {verdict.level === "same" && <Info size={20} />}
+                <span>{verdict.title}</span>
+              </div>
+              <p style={{ margin: "0 0 8px", fontSize: "13px", lineHeight: 1.5, color: "#1e293b" }}>
+                {verdict.detail}
+              </p>
+              <p style={{ margin: "0 0 10px", fontSize: "12.5px", fontWeight: 700 }}>
+                {verdict.action}
+              </p>
+              <div
+                style={{
+                  borderTop: `1px dashed ${palette.border}`,
+                  paddingTop: "8px",
+                  fontSize: "11.5px",
+                  color: "#334155",
+                  display: "grid",
+                  gap: "4px",
+                }}
+              >
+                <strong>{t.notesTitle}</strong>
+                <div>
+                  • <strong>{chemA.name} :</strong> {chemA.incompatibility}
+                </div>
+                {chemA.id !== chemB.id && (
+                  <div>
+                    • <strong>{chemB.name} :</strong> {chemB.incompatibility}
+                  </div>
+                )}
+              </div>
+            </div>
+          )}
+        </div>
+      )}
+    </div>
+  );
+}
+
+/* ============================================================================
+   OUTILS D'IMPRESSION & EXPORT (FICHE POSTE DE TRAVAIL & REGISTRE)
+   ============================================================================ */
+
+function escapeHtml(text: string) {
+  return text
+    .replace(/&/g, "&amp;")
+    .replace(/</g, "&lt;")
+    .replace(/>/g, "&gt;")
+    .replace(/"/g, "&quot;");
+}
+
+function printSingleChemicalSheet(
+  chem: Chemical,
+  getLabel: (k: string, fallback: string) => string,
+) {
+  const win = window.open("", "_blank", "width=900,height=750");
+  if (!win) return;
+  const dateStr = new Date().toLocaleDateString("fr-FR");
+  const hazardsBadges = chem.hazards
+    .map(
+      (h) =>
+        `<span style="display:inline-block;padding:4px 10px;border:2px solid #dc2626;border-radius:4px;font-weight:700;color:#991b1b;background:#fef2f2;margin-right:6px;">${escapeHtml(
+          getLabel(h, hazardLabels[h] ?? h),
+        )}</span>`,
+    )
+    .join("");
+
+  win.document.write(`<!doctype html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8" />
+  <title>Fiche Sécurité - ${escapeHtml(chem.name)}</title>
+  <style>
+    body { font-family: Arial, Helvetica, sans-serif; color: #0f172a; margin: 28px; line-height: 1.5; }
+    .header { display: flex; justify-content: space-between; align-items: center; border-bottom: 3px solid #003399; padding-bottom: 12px; margin-bottom: 18px; }
+    .brand { color: #003399; font-weight: 800; font-size: 16px; letter-spacing: 0.4px; }
+    .sub { color: #15803d; font-weight: 700; font-size: 12px; }
+    .title-box { background: #f8fafc; border: 1px solid #cbd5e1; border-left: 6px solid #003399; padding: 14px 18px; margin-bottom: 18px; display: flex; justify-content: space-between; align-items: center; }
+    .formula { font-size: 22px; font-weight: 800; color: #15803d; background: #dcfce7; padding: 6px 14px; border-radius: 6px; }
+    .section { border: 1px solid #cbd5e1; border-radius: 6px; padding: 12px 16px; margin-bottom: 14px; }
+    .section h3 { margin: 0 0 6px; font-size: 14px; text-transform: uppercase; color: #003399; }
+    .section.danger { border-color: #fca5a5; background: #fef2f2; }
+    .section.danger h3 { color: #b91c1c; }
+    .footer { margin-top: 24px; border-top: 1px solid #cbd5e1; padding-top: 10px; font-size: 11px; color: #475569; display: flex; justify-content: space-between; }
+    @media print { body { margin: 12mm; } }
+  </style>
+</head>
+<body>
+  <div class="header">
+    <div>
+      <div class="brand">SMART QHSE — ENPA</div>
+      <div class="sub">FICHE DE SÉCURITÉ SIMPLIFIÉE · POSTE DE TRAVAIL / LABORATOIRE</div>
+    </div>
+    <div style="text-align:right;font-size:12px;">Éditée le : <strong>${dateStr}</strong></div>
+  </div>
+  <div class="title-box">
+    <div>
+      <h1 style="margin:0 0 4px;font-size:22px;">${escapeHtml(chem.name)}</h1>
+      <div style="font-size:13px;color:#334155;">Zone de stockage : <strong>${escapeHtml(chem.zone)}</strong></div>
+    </div>
+    <div class="formula">${escapeHtml(chem.formula)}</div>
+  </div>
+  <div class="section">
+    <h3>Dangers SGH / CLP identifiés</h3>
+    <div>${hazardsBadges || "Aucun pictogramme renseigné"}</div>
+  </div>
+  <div class="section">
+    <h3>Équipements de Protection Individuelle (EPI obligatoires)</h3>
+    <p style="margin:0;">${escapeHtml(chem.ppe)}</p>
+  </div>
+  <div class="section">
+    <h3>Incompatibilités de stockage</h3>
+    <p style="margin:0;">${escapeHtml(chem.incompatibility)}</p>
+  </div>
+  <div class="section danger">
+    <h3>Conduite d'urgence en cas d'accident</h3>
+    <p style="margin:0;font-weight:600;">${escapeHtml(chem.accident)}</p>
+  </div>
+  <div class="footer">
+    <span>Document de synthèse QHSE — Consulter la FDS fournisseur complète avant toute manipulation inhabituelle.</span>
+    <span>Urgences internes ENPA</span>
+  </div>
+  <script>window.onload = function() { window.print(); };</script>
+</body>
+</html>`);
+  win.document.close();
+}
+
+function printFilteredRegistry(
+  chemicals: Chemical[],
+  zoneLabel: string,
+  getLabel: (k: string, fallback: string) => string,
+) {
+  const win = window.open("", "_blank", "width=1050,height=780");
+  if (!win) return;
+  const dateStr = new Date().toLocaleDateString("fr-FR");
+  const rows = chemicals
+    .map(
+      (c) => `<tr>
+        <td><strong>${escapeHtml(c.name)}</strong><br/><span style="color:#15803d;font-weight:700;">${escapeHtml(c.formula)}</span></td>
+        <td>${escapeHtml(c.zone)}</td>
+        <td>${escapeHtml(c.hazards.map((h) => getLabel(h, hazardLabels[h] ?? h)).join(", "))}</td>
+        <td>${escapeHtml(c.ppe)}</td>
+        <td>${escapeHtml(c.incompatibility)}</td>
+      </tr>`,
+    )
+    .join("");
+
+  win.document.write(`<!doctype html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8" />
+  <title>Inventaire Produits Chimiques - ENPA</title>
+  <style>
+    body { font-family: Arial, Helvetica, sans-serif; color: #0f172a; margin: 20px; font-size: 12px; }
+    .header { display: flex; justify-content: space-between; align-items: center; border-bottom: 3px solid #003399; padding-bottom: 10px; margin-bottom: 14px; }
+    .brand { color: #003399; font-weight: 800; font-size: 16px; }
+    table { width: 100%; border-collapse: collapse; }
+    th { background: #003399; color: #ffffff; text-align: left; padding: 8px; font-size: 11px; }
+    td { border: 1px solid #cbd5e1; padding: 7px 8px; vertical-align: top; }
+    tr:nth-child(even) td { background: #f8fafc; }
+    @media print { body { margin: 8mm; } }
+  </style>
+</head>
+<body>
+  <div class="header">
+    <div>
+      <div class="brand">SMART QHSE — ENPA · REGISTRE DES PRODUITS CHIMIQUES</div>
+      <div style="color:#15803d;font-weight:700;">Périmètre affiché : ${escapeHtml(zoneLabel)} (${chemicals.length} produit${chemicals.length > 1 ? "s" : ""})</div>
+    </div>
+    <div>Date d'édition : <strong>${dateStr}</strong></div>
+  </div>
+  <table>
+    <thead>
+      <tr>
+        <th style="width:18%;">Produit & Formule</th>
+        <th style="width:15%;">Zone</th>
+        <th style="width:17%;">Dangers SGH</th>
+        <th style="width:25%;">EPI requis</th>
+        <th style="width:25%;">Incompatibilités</th>
+      </tr>
+    </thead>
+    <tbody>${rows}</tbody>
+  </table>
+  <script>window.onload = function() { window.print(); };</script>
+</body>
+</html>`);
+  win.document.close();
+}
+
+function exportChemicalsCsv(
+  chemicals: Chemical[],
+  getLabel: (k: string, fallback: string) => string,
+) {
+  const headers = [
+    "Nom",
+    "Formule",
+    "Zone",
+    "Dangers SGH",
+    "EPI requis",
+    "Incompatibilites",
+    "Conduite accident",
+  ];
+  const esc = (v: string) => `"${v.replace(/"/g, '""')}"`;
+  const lines = [
+    headers.map(esc).join(";"),
+    ...chemicals.map((c) =>
+      [
+        c.name,
+        c.formula,
+        c.zone,
+        c.hazards.map((h) => getLabel(h, hazardLabels[h] ?? h)).join(" / "),
+        c.ppe,
+        c.incompatibility,
+        c.accident,
+      ]
+        .map(esc)
+        .join(";"),
+    ),
+  ];
+  const blob = new Blob(["\uFEFF" + lines.join("\n")], { type: "text/csv;charset=utf-8;" });
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement("a");
+  a.href = url;
+  a.download = `inventaire-chimique-enpa-${new Date().toISOString().slice(0, 10)}.csv`;
+  a.click();
+  URL.revokeObjectURL(url);
+}
+
+/* ============================================================================
+   COMPOSANT PRINCIPAL PRODUCTS
+   ============================================================================ */
+
 const blank: Chemical = {
   id: "",
   name: "",
@@ -395,6 +1146,9 @@ const productsCopy: Record<
     title: string;
     description: string;
     addBtn: string;
+    printListBtn: string;
+    exportCsvBtn: string;
+    printSheetBtn: string;
     localNote: string;
     searchPlaceholder: string;
     searchAria: string;
@@ -438,6 +1192,9 @@ const productsCopy: Record<
     title: "Produits chimiques & FDS",
     description: "Identifiez les dangers et retrouvez les précautions essentielles avant toute manipulation.",
     addBtn: "Ajouter un produit",
+    printListBtn: "Imprimer la liste",
+    exportCsvBtn: "Exporter CSV",
+    printSheetBtn: "Imprimer fiche poste",
     localNote:
       "Fiches de synthèse de démonstration, et non FDS officielles. La classification dépend de la concentration et du fournisseur. Consultez toujours la FDS à jour ; les pictogrammes ci-dessous sont indicatifs.",
     searchPlaceholder: "Rechercher un produit ou une formule…",
@@ -489,6 +1246,9 @@ const productsCopy: Record<
     title: "Chemicals & SDS",
     description: "Identify chemical hazards and review essential safety precautions before handling.",
     addBtn: "Add chemical",
+    printListBtn: "Print registry",
+    exportCsvBtn: "Export CSV",
+    printSheetBtn: "Print workstation sheet",
     localNote:
       "Demonstration summary sheets, not official Safety Data Sheets (SDS). Classification depends on concentration and supplier. Always consult the up-to-date SDS; pictograms below are indicative.",
     searchPlaceholder: "Search a chemical name or formula…",
@@ -540,6 +1300,9 @@ const productsCopy: Record<
     title: "المواد الكيميائية وبطاقات السلامة (FDS)",
     description: "تعرّف على المخاطر الكيميائية والاحتياطات الأساسية قبل أي عملية مناولة.",
     addBtn: "إضافة مادة كيميائية",
+    printListBtn: "طباعة القائمة",
+    exportCsvBtn: "تصدير CSV",
+    printSheetBtn: "طباعة بطاقة العمل",
     localNote:
       "بطاقات ملخصة تجريبية وليست بطاقات سلامة رسمية. يعتمد التصنيف على التركيز والمورّد. راجع دائماً بطاقة السلامة المحدّثة؛ الرموز أدناه استرشادية.",
     searchPlaceholder: "ابحث عن اسم المادة أو الصيغة الكيميائية…",
@@ -705,17 +1468,39 @@ export function Products() {
         title={copy.title}
         description={copy.description}
         action={
-          admin ? (
+          <div style={{ display: "flex", flexWrap: "wrap", gap: "8px" }}>
             <Button
-              onClick={() => {
-                setEditing({ ...blank });
-                setError("");
-              }}
+              type="button"
+              variant="outline"
+              size="sm"
+              onClick={() => printFilteredRegistry(filtered, zone, getHazardLabel)}
+              disabled={!filtered.length}
             >
-              <Plus />
-              {copy.addBtn}
+              <Printer size={16} />
+              {copy.printListBtn}
             </Button>
-          ) : undefined
+            <Button
+              type="button"
+              variant="outline"
+              size="sm"
+              onClick={() => exportChemicalsCsv(filtered, getHazardLabel)}
+              disabled={!filtered.length}
+            >
+              <FileDown size={16} />
+              {copy.exportCsvBtn}
+            </Button>
+            {admin && (
+              <Button
+                onClick={() => {
+                  setEditing({ ...blank });
+                  setError("");
+                }}
+              >
+                <Plus />
+                {copy.addBtn}
+              </Button>
+            )}
+          </div>
         }
       />
       <div className="local-note">
@@ -724,6 +1509,8 @@ export function Products() {
       </div>
 
       <HazardGuideSection selectedHazard={selectedHazard} onSelectHazard={setSelectedHazard} />
+
+      <CompatibilityMatrixSection chemicals={data.chemicals} />
 
       <div className="toolbar">
         <div className="search-field">
@@ -911,16 +1698,26 @@ export function Products() {
               </h3>
               <p>{selected.accident}</p>
             </section>
-            {selected.fds ? (
-              <Button asChild variant="outline">
-                <a href={selected.fds} target="_blank" rel="noopener noreferrer">
-                  <ExternalLink />
-                  {copy.openSdsBtn}
-                </a>
+            <div style={{ display: "flex", flexWrap: "wrap", gap: "10px", alignItems: "center" }}>
+              <Button
+                type="button"
+                variant="safety"
+                onClick={() => printSingleChemicalSheet(selected, getHazardLabel)}
+              >
+                <Printer size={16} />
+                {copy.printSheetBtn}
               </Button>
-            ) : (
-              <p className="muted-note">{copy.noSdsNote}</p>
-            )}
+              {selected.fds ? (
+                <Button asChild variant="outline">
+                  <a href={selected.fds} target="_blank" rel="noopener noreferrer">
+                    <ExternalLink />
+                    {copy.openSdsBtn}
+                  </a>
+                </Button>
+              ) : (
+                <p className="muted-note" style={{ margin: 0 }}>{copy.noSdsNote}</p>
+              )}
+            </div>
           </div>
         )}
       </Modal>
@@ -967,67 +1764,43 @@ export function Products() {
               <textarea name="ppe" required defaultValue={editing.ppe} />
             </label>
             <label>
-        {copy.fieldIncomp}
-        <textarea name="incompatibility" required defaultValue={editing.incompatibility} />
-      </label>
-<label>
-        {copy.fieldAccident}
-        <textarea name="accident" required defaultValue={editing.accident} />
-      </label>
-      <label>
-        {copy.fieldSds}
-        <input name="fds" defaultValue={editing.fds} />
-      </label>
-      {error && <p className="text-sm font-medium text-destructive">{error}</p>}
-      <div className="flex justify-end gap-2 pt-2">
-        <Button type="button" variant="ghost" onClick={() => setEditing(null)}>
-          Annuler
-        </Button>
-        <Button type="submit">
-          <Save size={16} />
-          {copy.saveBtn}
-        </Button>
-      </div>
-    </form>
-  )}
-</Modal>
-<Modal
-  title={copy.deleteModalTitle}
-  open={Boolean(deleting)}
-  onClose={() => setDeleting(null)}
->
-  {deleting && (
-    <div className="space-y-4">
-      <p className="text-sm">{copy.deleteModalDesc(deleting.name)}</p>
-      <div className="flex justify-end gap-2">
-        <Button type="button" variant="ghost" onClick={() => setDeleting(null)}>
-          Annuler
-        </Button>
+              {copy.fieldIncomp}
+              <textarea name="incompatibility" required defaultValue={editing.incompatibility} />
+            </label>
+            <label>
+              {copy.fieldAccident}
+              <textarea name="accident" required defaultValue={editing.accident} />
+            </label>
+            <label>
+              {copy.fieldSds}
+              <input name="fds" type="url" defaultValue={editing.fds} placeholder="https://…" />
+            </label>
+            {error && <p className="error-message">{error}</p>}
+            <Button type="submit">
+              <Save />
+              {copy.saveBtn}
+            </Button>
+          </form>
+        )}
+      </Modal>
+      <Modal
+        title={copy.deleteModalTitle}
+        open={Boolean(deleting)}
+        onClose={() => setDeleting(null)}
+      >
+        <p>{copy.deleteModalDesc(deleting?.name ?? "")}</p>
         <Button
-          type="button"
           variant="destructive"
           onClick={() => {
-            if (!admin) return;
-            const targetId = deleting.id;
-            update((d) => ({
-              ...d,
-              chemicals: d.chemicals.filter((c) => c.id !== targetId),
-            }));
-            if (search.produit === targetId) {
-              void navigate({
-                to: "/produits",
-                search: { ...(search.zone ? { zone: search.zone } : {}) },
-              });
-            }
+            if (!deleting || !admin) return;
+            update((d) => ({ ...d, chemicals: d.chemicals.filter((c) => c.id !== deleting.id) }));
             setDeleting(null);
           }}
         >
+          <Trash2 />
           {copy.confirmDeleteBtn}
         </Button>
-      </div>
-    </div>
-  )}
-</Modal>
-</>
+      </Modal>
+    </>
   );
 }
