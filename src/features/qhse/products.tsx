@@ -970,3 +970,64 @@ export function Products() {
         {copy.fieldIncomp}
         <textarea name="incompatibility" required defaultValue={editing.incompatibility} />
       </label>
+<label>
+        {copy.fieldAccident}
+        <textarea name="accident" required defaultValue={editing.accident} />
+      </label>
+      <label>
+        {copy.fieldSds}
+        <input name="fds" defaultValue={editing.fds} />
+      </label>
+      {error && <p className="text-sm font-medium text-destructive">{error}</p>}
+      <div className="flex justify-end gap-2 pt-2">
+        <Button type="button" variant="ghost" onClick={() => setEditing(null)}>
+          Annuler
+        </Button>
+        <Button type="submit">
+          <Save size={16} />
+          {copy.saveBtn}
+        </Button>
+      </div>
+    </form>
+  )}
+</Modal>
+<Modal
+  title={copy.deleteModalTitle}
+  open={Boolean(deleting)}
+  onClose={() => setDeleting(null)}
+>
+  {deleting && (
+    <div className="space-y-4">
+      <p className="text-sm">{copy.deleteModalDesc(deleting.name)}</p>
+      <div className="flex justify-end gap-2">
+        <Button type="button" variant="ghost" onClick={() => setDeleting(null)}>
+          Annuler
+        </Button>
+        <Button
+          type="button"
+          variant="destructive"
+          onClick={() => {
+            if (!admin) return;
+            const targetId = deleting.id;
+            update((d) => ({
+              ...d,
+              chemicals: d.chemicals.filter((c) => c.id !== targetId),
+            }));
+            if (search.produit === targetId) {
+              void navigate({
+                to: "/produits",
+                search: { ...(search.zone ? { zone: search.zone } : {}) },
+              });
+            }
+            setDeleting(null);
+          }}
+        >
+          {copy.confirmDeleteBtn}
+        </Button>
+      </div>
+    </div>
+  )}
+</Modal>
+</>
+  );
+}
