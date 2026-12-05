@@ -967,5 +967,6 @@ export function Products() {
               <textarea name="ppe" required defaultValue={editing.ppe} />
             </label>
             <label>
-              {copy.fieldIncomp}
-              <textarea name="incompatibility" required defaultValue={editing.incompatibility
+        {copy.fieldIncomp}
+        <textarea name="incompatibility" required defaultValue={editing.incompatibility} />
+      </label>
