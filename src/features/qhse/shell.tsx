@@ -226,7 +226,6 @@ export function AppShell({ children }: { children: ReactNode }) {
               <Bell />
               {pending > 0 && <i />}
             </Button>
-            </div>
           </div>
         </header>
         {notice && (
