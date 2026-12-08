@@ -1558,9 +1558,35 @@ export function Products() {
       <div className="chemical-grid">
         {filtered.map((c) => (
           <article key={c.id} className="chemical-card">
-            <div className="chemical-card-top">
-              <div className="formula">{c.formula}</div>
-              <div className="hazards" style={{ alignItems: "flex-start" }}>
+           <div
+              className="chemical-card-top"
+              style={{
+                display: "flex",
+                alignItems: "flex-start",
+                justifyContent: "space-between",
+                gap: "10px",
+              }}
+            >
+              <div
+                className="formula"
+                style={{
+                  maxWidth: "48%",
+                  overflowWrap: "anywhere",
+                }}
+              >
+                {c.formula}
+              </div>
+              <div
+                className="hazards"
+                style={{
+                  display: "flex",
+                  flexWrap: "nowrap",
+                  alignItems: "flex-start",
+                  justifyContent: "flex-end",
+                  gap: "6px",
+                  flexShrink: 0,
+                }}
+              >
                 {c.hazards.slice(0, 3).map((h) => {
                   const label = getHazardLabel(h, hazardLabels[h] ?? h);
                   return (
@@ -1568,23 +1594,37 @@ export function Products() {
                       key={h}
                       title={label}
                       style={{
+                        width: "56px",
                         display: "flex",
                         flexDirection: "column",
                         alignItems: "center",
-                        gap: "3px",
+                        textAlign: "center",
+                        gap: "4px",
                       }}
                     >
-                      <Hazard kind={h} />
+                      <div
+                        style={{
+                          height: "34px",
+                          display: "flex",
+                          alignItems: "center",
+                          justifyContent: "center",
+                        }}
+                      >
+                        <Hazard kind={h} />
+                      </div>
                       <span
                         style={{
-                          fontSize: "10px",
+                          width: "100%",
+                          fontSize: "9.5px",
                           fontWeight: 700,
                           color: "#991b1b",
                           background: "#fef2f2",
                           border: "1px solid #fecaca",
                           borderRadius: "4px",
-                          padding: "1px 5px",
+                          padding: "1px 3px",
                           lineHeight: 1.2,
+                          overflow: "hidden",
+                          textOverflow: "ellipsis",
                           whiteSpace: "nowrap",
                         }}
                       >
