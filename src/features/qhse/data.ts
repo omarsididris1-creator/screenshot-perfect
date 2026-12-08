@@ -39,7 +39,7 @@ export const chemicals: Chemical[] = [
   // ================= ARMOIRE A — DÉPARTEMENT MRIE =================
   {
     id: "mrie-01",
-    name: "Dichromate de potassium (500 g × 2)",
+    name: "Dichromate de potassium",
     formula: "K₂Cr₂O₇",
     zone: "Département MRIE · Armoire A",
     hazards: ["oxidizer", "toxic", "corrosive", "health", "environment"],
@@ -50,7 +50,7 @@ export const chemicals: Chemical[] = [
   },
   {
     id: "mrie-02",
-    name: "Sulfate de zinc heptahydraté (500 g × 2)",
+    name: "Sulfate de zinc heptahydraté",
     formula: "ZnSO₄·7H₂O",
     zone: "Département MRIE · Armoire A",
     hazards: ["corrosive", "warning", "environment"],
@@ -61,7 +61,7 @@ export const chemicals: Chemical[] = [
   },
   {
     id: "mrie-03",
-    name: "Sulfate de fer(II) heptahydraté (500 g × 2 + 1 kg)",
+    name: "Sulfate de fer(II) heptahydraté",
     formula: "FeSO₄·7H₂O",
     zone: "Département MRIE · Armoire A",
     hazards: ["warning"],
@@ -72,7 +72,7 @@ export const chemicals: Chemical[] = [
   },
   {
     id: "mrie-04",
-    name: "Chlorure de sodium (1 kg × 2)",
+    name: "Chlorure de sodium",
     formula: "NaCl",
     zone: "Département MRIE · Armoire A",
     hazards: [],
@@ -83,7 +83,7 @@ export const chemicals: Chemical[] = [
   },
   {
     id: "mrie-05",
-    name: "Hydroxyde de sodium / Soude (1 kg × 13)",
+    name: "Hydroxyde de sodium (Soude)",
     formula: "NaOH",
     zone: "Département MRIE · Armoire A",
     hazards: ["corrosive"],
@@ -94,7 +94,7 @@ export const chemicals: Chemical[] = [
   },
   {
     id: "mrie-06",
-    name: "Hydroxyde de potassium / Potasse (1 kg × 3)",
+    name: "Hydroxyde de potassium (Potasse)",
     formula: "KOH",
     zone: "Département MRIE · Armoire A",
     hazards: ["corrosive", "warning"],
@@ -105,7 +105,7 @@ export const chemicals: Chemical[] = [
   },
   {
     id: "mrie-07",
-    name: "Chlorure de fer(III) anhydre (1 kg × 6)",
+    name: "Chlorure de fer(III) anhydre",
     formula: "FeCl₃",
     zone: "Département MRIE · Armoire A",
     hazards: ["corrosive", "warning"],
@@ -116,7 +116,7 @@ export const chemicals: Chemical[] = [
   },
   {
     id: "mrie-08",
-    name: "Nitrate de plomb(II) (500 g × 2)",
+    name: "Nitrate de plomb(II)",
     formula: "Pb(NO₃)₂",
     zone: "Département MRIE · Armoire A",
     hazards: ["oxidizer", "toxic", "health", "environment"],
@@ -127,7 +127,7 @@ export const chemicals: Chemical[] = [
   },
   {
     id: "mrie-09",
-    name: "Acétate de plomb(II) trihydraté (1 kg × 2)",
+    name: "Acétate de plomb(II) trihydraté",
     formula: "Pb(CH₃COO)₂·3H₂O",
     zone: "Département MRIE · Armoire A",
     hazards: ["health", "warning", "environment"],
@@ -138,7 +138,7 @@ export const chemicals: Chemical[] = [
   },
   {
     id: "mrie-10",
-    name: "Phosphate monopotassique (1 kg)",
+    name: "Phosphate monopotassique",
     formula: "KH₂PO₄",
     zone: "Département MRIE · Armoire A",
     hazards: [],
@@ -149,7 +149,7 @@ export const chemicals: Chemical[] = [
   },
   {
     id: "mrie-11",
-    name: "Phosphate dipotassique anhydre 98% (1 kg)",
+    name: "Phosphate dipotassique anhydre 98%",
     formula: "K₂HPO₄",
     zone: "Département MRIE · Armoire A",
     hazards: ["warning"],
@@ -160,7 +160,7 @@ export const chemicals: Chemical[] = [
   },
   {
     id: "mrie-12",
-    name: "Thiocyanate de potassium (1 kg × 3)",
+    name: "Thiocyanate de potassium",
     formula: "KSCN",
     zone: "Département MRIE · Armoire A",
     hazards: ["warning", "environment"],
@@ -171,7 +171,7 @@ export const chemicals: Chemical[] = [
   },
   {
     id: "mrie-13",
-    name: "Permanganate de potassium (1 kg × 3)",
+    name: "Permanganate de potassium",
     formula: "KMnO₄",
     zone: "Département MRIE · Armoire A",
     hazards: ["oxidizer", "corrosive", "health", "environment"],
@@ -182,7 +182,7 @@ export const chemicals: Chemical[] = [
   },
   {
     id: "mrie-14",
-    name: "Nitrate de fer(III) nonahydraté 98% (1 kg × 3)",
+    name: "Nitrate de fer(III) nonahydraté 98%",
     formula: "Fe(NO₃)₃·9H₂O",
     zone: "Département MRIE · Armoire A",
     hazards: ["oxidizer", "warning"],
@@ -193,7 +193,7 @@ export const chemicals: Chemical[] = [
   },
   {
     id: "mrie-15",
-    name: "Thiosulfate de sodium (1 kg × 2)",
+    name: "Thiosulfate de sodium",
     formula: "Na₂S₂O₃",
     zone: "Département MRIE · Armoire A",
     hazards: [],
@@ -204,7 +204,7 @@ export const chemicals: Chemical[] = [
   },
   {
     id: "mrie-16",
-    name: "Carbonate de sodium anhydre (1 kg × 3)",
+    name: "Carbonate de sodium anhydre",
     formula: "Na₂CO₃",
     zone: "Département MRIE · Armoire A",
     hazards: ["warning"],
@@ -215,7 +215,7 @@ export const chemicals: Chemical[] = [
   },
   {
     id: "mrie-17",
-    name: "Peroxyde d'hydrogène / Eau oxygénée (5 L)",
+    name: "Peroxyde d'hydrogène (Eau oxygénée)",
     formula: "H₂O₂",
     zone: "Département MRIE · Armoire A",
     hazards: ["oxidizer", "corrosive", "warning"],
@@ -226,7 +226,7 @@ export const chemicals: Chemical[] = [
   },
   {
     id: "mrie-18",
-    name: "Iodure de potassium (1 kg × 3 + 500 g × 6)",
+    name: "Iodure de potassium",
     formula: "KI",
     zone: "Département MRIE · Armoire A",
     hazards: ["health"],
@@ -237,7 +237,7 @@ export const chemicals: Chemical[] = [
   },
   {
     id: "mrie-20",
-    name: "Sulfate d'ammonium (500 g × 3)",
+    name: "Sulfate d'ammonium",
     formula: "(NH₄)₂SO₄",
     zone: "Département MRIE · Armoire A",
     hazards: [],
@@ -248,7 +248,7 @@ export const chemicals: Chemical[] = [
   },
   {
     id: "mrie-21",
-    name: "Sulfate de cuivre(II) pentahydraté (250 g)",
+    name: "Sulfate de cuivre(II) pentahydraté",
     formula: "CuSO₄·5H₂O",
     zone: "Département MRIE · Armoire A",
     hazards: ["corrosive", "warning", "environment"],
@@ -259,7 +259,7 @@ export const chemicals: Chemical[] = [
   },
   {
     id: "mrie-22",
-    name: "Borohydrure de potassium (100 g)",
+    name: "Borohydrure de potassium",
     formula: "KBH₄",
     zone: "Département MRIE · Armoire A",
     hazards: ["flame", "corrosive", "toxic"],
@@ -270,7 +270,7 @@ export const chemicals: Chemical[] = [
   },
   {
     id: "mrie-23",
-    name: "Ferricyanure de potassium (500 g)",
+    name: "Ferricyanure de potassium",
     formula: "K₃[Fe(CN)₆]",
     zone: "Département MRIE · Armoire A",
     hazards: ["warning", "environment"],
@@ -281,7 +281,7 @@ export const chemicals: Chemical[] = [
   },
   {
     id: "mrie-24",
-    name: "Persulfate de potassium (500 g × 2)",
+    name: "Persulfate de potassium",
     formula: "K₂S₂O₈",
     zone: "Département MRIE · Armoire A",
     hazards: ["oxidizer", "health", "warning"],
@@ -292,7 +292,7 @@ export const chemicals: Chemical[] = [
   },
   {
     id: "mrie-25",
-    name: "Éthanol (2,5 L × 7)",
+    name: "Éthanol",
     formula: "C₂H₅OH",
     zone: "Département MRIE · Armoire A",
     hazards: ["flame", "warning"],
@@ -303,7 +303,7 @@ export const chemicals: Chemical[] = [
   },
   {
     id: "mrie-26",
-    name: "Butan-1-ol (2,5 L)",
+    name: "Butan-1-ol",
     formula: "C₄H₉OH",
     zone: "Département MRIE · Armoire A",
     hazards: ["flame", "corrosive", "warning"],
@@ -314,7 +314,7 @@ export const chemicals: Chemical[] = [
   },
   {
     id: "mrie-27",
-    name: "Acide oléique (1 L)",
+    name: "Acide oléique",
     formula: "C₁₈H₃₄O₂",
     zone: "Département MRIE · Armoire A",
     hazards: ["warning"],
@@ -325,7 +325,7 @@ export const chemicals: Chemical[] = [
   },
   {
     id: "mrie-28",
-    name: "Acide oxalique dihydraté (1 kg)",
+    name: "Acide oxalique dihydraté",
     formula: "C₂H₂O₄·2H₂O",
     zone: "Département MRIE · Armoire A",
     hazards: ["corrosive", "warning"],
@@ -336,7 +336,7 @@ export const chemicals: Chemical[] = [
   },
   {
     id: "mrie-29",
-    name: "Acide acétique (2,5 L × 2)",
+    name: "Acide acétique",
     formula: "CH₃COOH",
     zone: "Département MRIE · Armoire A",
     hazards: ["flame", "corrosive"],
@@ -347,7 +347,7 @@ export const chemicals: Chemical[] = [
   },
   {
     id: "mrie-30",
-    name: "Acide salicylique (1 kg)",
+    name: "Acide salicylique",
     formula: "C₇H₆O₃",
     zone: "Département MRIE · Armoire A",
     hazards: ["corrosive", "health", "warning"],
@@ -358,7 +358,7 @@ export const chemicals: Chemical[] = [
   },
   {
     id: "mrie-31",
-    name: "Acide orthophosphorique 85% (1 L)",
+    name: "Acide orthophosphorique 85%",
     formula: "H₃PO₄",
     zone: "Département MRIE · Armoire A",
     hazards: ["corrosive"],
@@ -369,7 +369,7 @@ export const chemicals: Chemical[] = [
   },
   {
     id: "mrie-32",
-    name: "Acide sulfurique 95% (1 L × 2 + 2,5 L × 2)",
+    name: "Acide sulfurique 95%",
     formula: "H₂SO₄",
     zone: "Département MRIE · Armoire A",
     hazards: ["corrosive"],
@@ -380,7 +380,7 @@ export const chemicals: Chemical[] = [
   },
   {
     id: "mrie-33",
-    name: "Anhydride acétique 100% (1 L × 2)",
+    name: "Anhydride acétique 100%",
     formula: "(CH₃CO)₂O",
     zone: "Département MRIE · Armoire A",
     hazards: ["flame", "corrosive", "toxic"],
@@ -391,7 +391,7 @@ export const chemicals: Chemical[] = [
   },
   {
     id: "mrie-34",
-    name: "Acide chlorhydrique 32% (2,5 L × 4)",
+    name: "Acide chlorhydrique 32%",
     formula: "HCl (32%)",
     zone: "Département MRIE · Armoire A",
     hazards: ["corrosive", "warning"],
@@ -402,7 +402,7 @@ export const chemicals: Chemical[] = [
   },
   {
     id: "mrie-35",
-    name: "Acide chlorhydrique 37% (2,5 L × 5)",
+    name: "Acide chlorhydrique 37%",
     formula: "HCl (37%)",
     zone: "Département MRIE · Armoire A",
     hazards: ["corrosive", "warning"],
@@ -413,7 +413,7 @@ export const chemicals: Chemical[] = [
   },
   {
     id: "mrie-36",
-    name: "Acide nitrique 69% (2,5 L)",
+    name: "Acide nitrique 69%",
     formula: "HNO₃",
     zone: "Département MRIE · Armoire A",
     hazards: ["oxidizer", "corrosive", "toxic"],
@@ -437,7 +437,7 @@ export const chemicals: Chemical[] = [
   },
   {
     id: "mrie-41",
-    name: "Solutions tampons pH (pH 4, pH 7, pH 10 — flacons disponibles)",
+    name: "Solutions tampons pH (pH 4, pH 7, pH 10)",
     formula: "Tampons pH",
     zone: "Département MRIE · Armoire B",
     hazards: [],
@@ -448,7 +448,7 @@ export const chemicals: Chemical[] = [
   },
   {
     id: "mrie-44",
-    name: "Phénolphtaléine (500 g × 2)",
+    name: "Phénolphtaléine",
     formula: "C₂₀H₁₄O₄",
     zone: "Département MRIE · Armoire B",
     hazards: ["health"],
@@ -459,7 +459,7 @@ export const chemicals: Chemical[] = [
   },
   {
     id: "mrie-45",
-    name: "Acétate de sodium (500 g × 10)",
+    name: "Acétate de sodium",
     formula: "CH₃COONa",
     zone: "Département MRIE · Armoire B",
     hazards: [],
@@ -470,7 +470,7 @@ export const chemicals: Chemical[] = [
   },
   {
     id: "mrie-46",
-    name: "Chlorure d'ammonium (1 kg)",
+    name: "Chlorure d'ammonium",
     formula: "NH₄Cl",
     zone: "Département MRIE · Armoire B",
     hazards: ["warning"],
@@ -481,7 +481,7 @@ export const chemicals: Chemical[] = [
   },
   {
     id: "mrie-47",
-    name: "Méthylorange (500 g × 2)",
+    name: "Méthylorange",
     formula: "C₁₄H₁₄N₃NaO₃S",
     zone: "Département MRIE · Armoire B",
     hazards: ["toxic"],
@@ -492,7 +492,7 @@ export const chemicals: Chemical[] = [
   },
   {
     id: "mrie-48",
-    name: "Chlorure de potassium (1 kg × 5)",
+    name: "Chlorure de potassium",
     formula: "KCl",
     zone: "Département MRIE · Armoire B",
     hazards: [],
@@ -503,7 +503,7 @@ export const chemicals: Chemical[] = [
   },
   {
     id: "mrie-49",
-    name: "2-Bromo-2-méthylpropane (500 mL × 7)",
+    name: "2-Bromo-2-méthylpropane",
     formula: "(CH₃)₃CBr",
     zone: "Département MRIE · Armoire B",
     hazards: ["flame", "warning"],
@@ -514,7 +514,7 @@ export const chemicals: Chemical[] = [
   },
   {
     id: "mrie-50",
-    name: "1-Bromobutane (1 L × 3 + 250 mL × 2)",
+    name: "1-Bromobutane",
     formula: "C₄H₉Br",
     zone: "Département MRIE · Armoire B",
     hazards: ["flame", "warning", "environment"],
@@ -525,7 +525,7 @@ export const chemicals: Chemical[] = [
   },
   {
     id: "mrie-51",
-    name: "Charbon actif (500 g × 2 + 1 kg)",
+    name: "Charbon actif",
     formula: "C",
     zone: "Département MRIE · Armoire B",
     hazards: [],
@@ -536,7 +536,7 @@ export const chemicals: Chemical[] = [
   },
   {
     id: "mrie-52",
-    name: "Oléate de sodium (1 kg)",
+    name: "Oléate de sodium",
     formula: "C₁₈H₃₃NaO₂",
     zone: "Département MRIE · Armoire B",
     hazards: ["warning"],
@@ -547,7 +547,7 @@ export const chemicals: Chemical[] = [
   },
   {
     id: "mrie-53",
-    name: "Éther diéthylique (2,5 L × 9)",
+    name: "Éther diéthylique",
     formula: "(C₂H₅)₂O",
     zone: "Département MRIE · Armoire B",
     hazards: ["flame", "warning"],
@@ -560,7 +560,7 @@ export const chemicals: Chemical[] = [
   // ================= ARMOIRE C — DÉPARTEMENT MRIE =================
   {
     id: "mrie-54",
-    name: "EDTA (500 g × 2)",
+    name: "EDTA",
     formula: "C₁₀H₁₆N₂O₈",
     zone: "Département MRIE · Armoire C",
     hazards: ["warning"],
@@ -571,7 +571,7 @@ export const chemicals: Chemical[] = [
   },
   {
     id: "mrie-55",
-    name: "Phénolphtaléine (250 g)",
+    name: "Phénolphtaléine",
     formula: "C₂₀H₁₄O₄",
     zone: "Département MRIE · Armoire C",
     hazards: ["health"],
@@ -582,7 +582,7 @@ export const chemicals: Chemical[] = [
   },
   {
     id: "mrie-56",
-    name: "Amidon soluble (500 g)",
+    name: "Amidon soluble",
     formula: "(C₆H₁₀O₅)ₙ",
     zone: "Département MRIE · Armoire C",
     hazards: [],
@@ -593,7 +593,7 @@ export const chemicals: Chemical[] = [
   },
   {
     id: "mrie-57",
-    name: "Tartrate double de sodium et de potassium (1 kg × 2)",
+    name: "Tartrate double de sodium et de potassium",
     formula: "KNaC₄H₄O₆·4H₂O",
     zone: "Département MRIE · Armoire C",
     hazards: [],
@@ -604,7 +604,7 @@ export const chemicals: Chemical[] = [
   },
   {
     id: "mrie-58",
-    name: "Méthylorange (100 g × 4)",
+    name: "Méthylorange",
     formula: "C₁₄H₁₄N₃NaO₃S",
     zone: "Département MRIE · Armoire C",
     hazards: ["toxic"],
@@ -615,7 +615,7 @@ export const chemicals: Chemical[] = [
   },
   {
     id: "mrie-59",
-    name: "Violet cristallisé (100 g × 2)",
+    name: "Violet cristallisé",
     formula: "C₂₅H₃₀ClN₃",
     zone: "Département MRIE · Armoire C",
     hazards: ["corrosive", "health", "warning", "environment"],
@@ -626,7 +626,7 @@ export const chemicals: Chemical[] = [
   },
   {
     id: "mrie-60",
-    name: "Noir ériochrome T (25 g × 2)",
+    name: "Noir ériochrome T",
     formula: "C₂₀H₁₂N₃NaO₇S",
     zone: "Département MRIE · Armoire C",
     hazards: ["warning", "environment"],
@@ -637,7 +637,7 @@ export const chemicals: Chemical[] = [
   },
   {
     id: "mrie-61",
-    name: "Naphtalène (500 g × 2)",
+    name: "Naphtalène",
     formula: "C₁₀H₈",
     zone: "Département MRIE · Armoire C",
     hazards: ["flame", "health", "warning", "environment"],
@@ -648,7 +648,7 @@ export const chemicals: Chemical[] = [
   },
   {
     id: "mrie-62",
-    name: "Biphényle (1 kg)",
+    name: "Biphényle",
     formula: "C₁₂H₁₀",
     zone: "Département MRIE · Armoire C",
     hazards: ["warning", "environment"],
@@ -659,7 +659,7 @@ export const chemicals: Chemical[] = [
   },
   {
     id: "mrie-63",
-    name: "Acétone (2,5 L × 4)",
+    name: "Acétone",
     formula: "CH₃COCH₃",
     zone: "Département MRIE · Armoire C",
     hazards: ["flame", "warning"],
@@ -670,7 +670,7 @@ export const chemicals: Chemical[] = [
   },
   {
     id: "mrie-64",
-    name: "Phénol (1 kg + 500 g)",
+    name: "Phénol",
     formula: "C₆H₅OH",
     zone: "Département MRIE · Armoire C",
     hazards: ["toxic", "corrosive", "health", "environment"],
@@ -681,7 +681,7 @@ export const chemicals: Chemical[] = [
   },
   {
     id: "mrie-65",
-    name: "Chlorure de fer(III) en solution 45% (2,5 L × 2)",
+    name: "Chlorure de fer(III) en solution 45%",
     formula: "FeCl₃ (45%)",
     zone: "Département MRIE · Armoire C",
     hazards: ["corrosive", "warning"],
@@ -692,7 +692,7 @@ export const chemicals: Chemical[] = [
   },
   {
     id: "mrie-66",
-    name: "Benzophénone (1 L)",
+    name: "Benzophénone",
     formula: "(C₆H₅)₂CO",
     zone: "Département MRIE · Armoire C",
     hazards: ["health", "environment"],
@@ -703,7 +703,7 @@ export const chemicals: Chemical[] = [
   },
   {
     id: "mrie-67",
-    name: "Benzaldéhyde (1 L)",
+    name: "Benzaldéhyde",
     formula: "C₆H₅CHO",
     zone: "Département MRIE · Armoire C",
     hazards: ["warning"],
@@ -714,7 +714,7 @@ export const chemicals: Chemical[] = [
   },
   {
     id: "mrie-68",
-    name: "Benzène (1 L × 2)",
+    name: "Benzène",
     formula: "C₆H₆",
     zone: "Département MRIE · Armoire C",
     hazards: ["flame", "health", "warning"],
@@ -725,7 +725,7 @@ export const chemicals: Chemical[] = [
   },
   {
     id: "mrie-69",
-    name: "Heptane (1 L disponible)",
+    name: "Heptane",
     formula: "C₇H₁₆",
     zone: "Département MRIE · Armoire C",
     hazards: ["flame", "health", "warning", "environment"],
@@ -736,7 +736,7 @@ export const chemicals: Chemical[] = [
   },
   {
     id: "mrie-70",
-    name: "Acétophénone (1 L)",
+    name: "Acétophénone",
     formula: "C₆H₅COCH₃",
     zone: "Département MRIE · Armoire C",
     hazards: ["warning"],
@@ -747,7 +747,7 @@ export const chemicals: Chemical[] = [
   },
   {
     id: "mrie-71",
-    name: "Chlorobenzène (1 L × 2)",
+    name: "Chlorobenzène",
     formula: "C₆H₅Cl",
     zone: "Département MRIE · Armoire C",
     hazards: ["flame", "warning", "environment"],
@@ -758,7 +758,7 @@ export const chemicals: Chemical[] = [
   },
   {
     id: "mrie-72",
-    name: "Hexane (2,5 L disponible)",
+    name: "Hexane",
     formula: "C₆H₁₄",
     zone: "Département MRIE · Armoire C",
     hazards: ["flame", "health", "warning", "environment"],
@@ -769,7 +769,7 @@ export const chemicals: Chemical[] = [
   },
   {
     id: "mrie-73",
-    name: "Ammoniac 32% (2,5 L × 2)",
+    name: "Ammoniac 32%",
     formula: "NH₃ / NH₄OH",
     zone: "Département MRIE · Armoire C",
     hazards: ["corrosive", "toxic", "environment"],
@@ -780,7 +780,7 @@ export const chemicals: Chemical[] = [
   },
   {
     id: "mrie-74",
-    name: "Cyclohexane (2,5 L)",
+    name: "Cyclohexane",
     formula: "C₆H₁₂",
     zone: "Département MRIE · Armoire C",
     hazards: ["flame", "health", "warning", "environment"],
@@ -791,7 +791,7 @@ export const chemicals: Chemical[] = [
   },
   {
     id: "mrie-75",
-    name: "Dichlorométhane (2,5 L)",
+    name: "Dichlorométhane",
     formula: "CH₂Cl₂",
     zone: "Département MRIE · Armoire C",
     hazards: ["health", "warning"],
@@ -802,7 +802,7 @@ export const chemicals: Chemical[] = [
   },
   {
     id: "mrie-76",
-    name: "Chloroforme (2,5 L)",
+    name: "Chloroforme",
     formula: "CHCl₃",
     zone: "Département MRIE · Armoire C",
     hazards: ["toxic", "health", "warning"],
@@ -813,7 +813,7 @@ export const chemicals: Chemical[] = [
   },
   {
     id: "mrie-77",
-    name: "Toluène (2,5 L)",
+    name: "Toluène",
     formula: "C₆H₅CH₃",
     zone: "Département MRIE · Armoire C",
     hazards: ["flame", "health", "warning"],
@@ -824,7 +824,7 @@ export const chemicals: Chemical[] = [
   },
   {
     id: "mrie-78",
-    name: "Acétate d'éthyle (2,5 L)",
+    name: "Acétate d'éthyle",
     formula: "CH₃COOC₂H₅",
     zone: "Département MRIE · Armoire C",
     hazards: ["flame", "warning"],
@@ -835,7 +835,7 @@ export const chemicals: Chemical[] = [
   },
   {
     id: "mrie-79",
-    name: "Méthanol (2,5 L)",
+    name: "Méthanol",
     formula: "CH₃OH",
     zone: "Département MRIE · Armoire C",
     hazards: ["flame", "toxic", "health"],
